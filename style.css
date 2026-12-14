@@ -1,1 +1,53 @@
-body { margin: 0; min-height: 100vh; display: grid; place-items: center; font-family: system-ui, sans-serif; text-align: center; }
+:root { --c1: #c8102e; --c2: #f2c14e; }
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body { margin: 0; height: 100%; overflow: hidden; color: #fff; font-family: system-ui, sans-serif;
+  background: radial-gradient(ellipse at 50% 30%, #1c2a5c, #070b1a 70%); }
+
+/* ---- 3D scene ---- */
+#stage { position: fixed; inset: 0; perspective: 1000px; display: grid; place-items: center; overflow: hidden; }
+#scaler, #rig, #present, #body, #lid { transform-style: preserve-3d; }
+#scaler { width: 0; height: 0; transform: scale3d(var(--s, 1), var(--s, 1), var(--s, 1)); }
+#rig, #present, #body, #lid, .tag { position: absolute; left: 0; top: 0; width: 0; height: 0; }
+#present { transform: rotateX(-24deg) rotateY(-28deg); cursor: pointer; }
+#lid { transform: translateY(-95px); }
+
+.face { position: absolute; left: 0; top: 0; background: var(--c1); box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .25); cursor: pointer; }
+.wall { transform-origin: 50% 100%; }
+.v { background: linear-gradient(90deg, transparent calc(50% - 15px), var(--c2) calc(50% - 15px) calc(50% + 15px), transparent calc(50% + 15px)), var(--c1); }
+.x { background:
+  linear-gradient(90deg, transparent calc(50% - 15px), var(--c2) calc(50% - 15px) calc(50% + 15px), transparent calc(50% + 15px)),
+  linear-gradient(0deg,  transparent calc(50% - 15px), var(--c2) calc(50% - 15px) calc(50% + 15px), transparent calc(50% + 15px)),
+  var(--c1); }
+.front { filter: brightness(1); }  .right { filter: brightness(.82); }
+.left  { filter: brightness(.72); } .back  { filter: brightness(.62); }
+.top   { filter: brightness(1.18); } .bottom { filter: brightness(.4); }
+
+.loop { position: absolute; left: 0; top: 0; width: 54px; height: 72px; margin: -36px 0 0 -27px;
+  border: 9px solid var(--c2); border-radius: 50%; filter: brightness(1.05); }
+.knot { position: absolute; left: 0; top: 0; width: 30px; height: 30px; margin: -15px 0 0 -15px; border-radius: 50%; background: var(--c2); }
+
+.tag { width: 110px; height: 52px; margin: -26px 0 0 -55px; transform: translate3d(34px, 30px, 104px); transform-origin: 50% 0; cursor: pointer; }
+.tag { background: radial-gradient(circle at 24px 50%, #1a1a2a 0 3px, transparent 3.5px), #fffaf0;
+  clip-path: polygon(0 50%, 14px 0, 100% 0, 100% 100%, 14px 100%); display: flex; flex-direction: column; justify-content: center; align-items: center; padding-left: 26px; color: #2a2a2a; line-height: 1; }
+.tag span { font-size: 9px; letter-spacing: .12em; text-transform: uppercase; opacity: .6; }
+.tag b { font: 600 22px "Brush Script MT", "Segoe Script", cursive; }
+
+/* ---- effects ---- */
+#glow { position: absolute; left: 50%; top: 50%; width: 70vmin; height: 70vmin; margin: -35vmin 0 0 -35vmin; border-radius: 50%;
+  background: radial-gradient(circle, #fff 0, #ffe9a0 25%, rgba(255, 200, 80, 0) 70%); opacity: 0; mix-blend-mode: screen; pointer-events: none; }
+#warp { position: absolute; inset: -50%; opacity: 0; pointer-events: none;
+  background: repeating-conic-gradient(from 0deg at 50% 50%, rgba(255, 255, 255, .85) 0 .7deg, transparent .7deg 7deg);
+  -webkit-mask: radial-gradient(circle, transparent 12%, #000 70%); mask: radial-gradient(circle, transparent 12%, #000 70%); }
+#flash { position: fixed; inset: 0; z-index: 5; background: #fff; opacity: 0; pointer-events: none; }
+
+#hint { position: absolute; bottom: 9vh; left: 50%; transform: translateX(-50%); background: none; border: 0; color: #fff;
+  font: inherit; font-size: .8rem; letter-spacing: .2em; text-transform: uppercase; cursor: pointer; padding: 1rem; transition: opacity .4s; animation: pulse 2s ease-in-out infinite; }
+@keyframes pulse { 50% { opacity: .4; } }
+
+/* ---- next screen ---- */
+#next { position: fixed; inset: 0; display: grid; place-content: center; text-align: center; padding: 1rem; animation: in 1.2s ease-out;
+  background: radial-gradient(circle at 50% 40%, color-mix(in srgb, var(--c1) 55%, #000), #050810 75%); }
+#next h1 { margin: 0; font: 600 clamp(2.5rem, 12vw, 6rem) "Brush Script MT", "Segoe Script", cursive; color: var(--c2); }
+#next p { opacity: .8; }
+@keyframes in { from { opacity: 0; } }
