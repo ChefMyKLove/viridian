@@ -1,0 +1,68 @@
+/* Bakery Arcade: shared theme. System fonts only. */
+:root{
+  --ink:#1a100a; --wood:#2c1b10; --wood2:#3d2616; --amber:#f2a93b; --honey:#e8b04a;
+  --cream:#f6e7c8; --cream2:#e9d3a8; --terra:#c4623a; --slate:#5f84a8; --sage:#86a35f; --pearl:#efe3c8;
+  --muted:#b79c78; --focus:#ffd37a;
+  --serif:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;
+  --sans:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+}
+.bg-root,.bg-root *{box-sizing:border-box}
+.bg-root{font-family:var(--sans);color:var(--cream);background:
+  radial-gradient(ellipse 80% 50% at 50% -10%,rgba(242,169,59,.28),transparent 70%),var(--ink);
+  min-height:100vh;padding:20px 16px 48px}
+.bg-hub h1{font-family:var(--serif);font-weight:600;font-size:clamp(1.6rem,6vw,2.4rem);margin:8px 0 4px;color:var(--cream)}
+.bg-hub p.lede{color:var(--muted);margin:0 0 20px;max-width:46ch;line-height:1.45}
+.bg-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px;max-width:980px}
+.bg-card{all:unset;box-sizing:border-box;cursor:pointer;display:flex;flex-direction:column;gap:8px;padding:14px;border-radius:14px;
+  background:linear-gradient(160deg,var(--wood2),var(--wood));border:1px solid rgba(232,176,74,.25);
+  box-shadow:0 6px 18px rgba(0,0,0,.4);transition:transform .15s,border-color .15s}
+.bg-card:hover{transform:translateY(-2px);border-color:var(--amber)}
+.bg-card:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.bg-card .ic{height:92px;border-radius:10px;background:radial-gradient(circle at 50% 30%,#4b2e19,#241409);display:grid;place-items:center;overflow:hidden}
+.bg-card h2{font-family:var(--serif);font-size:1.2rem;margin:0;color:var(--cream)}
+.bg-card p{margin:0;font-size:.9rem;line-height:1.4;color:var(--cream2)}
+.bg-card .tag{font-size:.75rem;color:var(--amber);letter-spacing:.04em;text-transform:uppercase}
+.bg-foot{margin-top:28px;color:var(--muted);font-size:.8rem;max-width:60ch;line-height:1.5}
+
+/* Modal */
+.bg-modal{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;background:rgba(10,5,2,.78);padding:0}
+.bg-modal[hidden]{display:none}
+.bg-dialog{display:flex;flex-direction:column;width:min(100vw,720px);height:min(100dvh,900px);
+  background:radial-gradient(ellipse 90% 40% at 50% -5%,rgba(242,169,59,.22),transparent 70%),linear-gradient(180deg,#2a1a0f,#170d06);
+  color:var(--cream);border-radius:0;border:1px solid rgba(232,176,74,.3);box-shadow:0 20px 60px rgba(0,0,0,.6);overflow:hidden}
+@media(min-width:760px){.bg-dialog{border-radius:18px;height:min(94vh,900px)}}
+.bg-head{display:flex;align-items:center;gap:5px;padding:8px 10px;border-bottom:1px solid rgba(232,176,74,.2);flex-wrap:wrap}
+.bg-head h2{font-family:var(--serif);font-size:1.05rem;margin:0 auto 0 2px;font-weight:600;white-space:nowrap}
+.bg-head .bg-btn{padding:0 9px;font-size:.8rem}
+.bg-btn{font:inherit;font-size:.85rem;color:var(--cream);background:rgba(246,231,200,.08);border:1px solid rgba(232,176,74,.35);
+  border-radius:10px;padding:0 12px;min-height:44px;min-width:44px;cursor:pointer}
+.bg-btn:hover{background:rgba(246,231,200,.16)}
+.bg-btn:focus-visible,.bg-seg button:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.bg-btn[aria-pressed="true"]{background:var(--amber);color:#2b1a0b;border-color:var(--amber)}
+.bg-btn.primary{background:var(--amber);color:#2b1a0b;border-color:var(--amber);font-weight:600}
+.bg-btn:disabled{opacity:.4;cursor:default}
+.bg-bar{display:flex;gap:8px;align-items:center;padding:8px 12px;flex-wrap:wrap;border-bottom:1px solid rgba(232,176,74,.12);font-size:.85rem;color:var(--cream2)}
+.bg-bar .grow{flex:1}
+.bg-seg{display:inline-flex;border:1px solid rgba(232,176,74,.35);border-radius:10px;overflow:hidden}
+.bg-seg button{font:inherit;font-size:.85rem;color:var(--cream);background:transparent;border:0;padding:0 12px;min-height:44px;cursor:pointer}
+.bg-seg button[aria-pressed="true"]{background:var(--amber);color:#2b1a0b;font-weight:600}
+.bg-body{flex:1;min-height:0;position:relative;overflow:auto;padding:10px 12px 14px;-webkit-overflow-scrolling:touch}
+.bg-stat b{color:var(--amber);font-variant-numeric:tabular-nums}
+.bg-live{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.bg-help{position:absolute;inset:0;background:rgba(15,8,3,.96);padding:20px;overflow:auto;z-index:5;line-height:1.55}
+.bg-help h3{font-family:var(--serif);margin:0 0 8px;font-size:1.3rem}
+.bg-help ul{padding-left:1.2em;margin:8px 0 16px}
+.bg-help li{margin:4px 0}
+.bg-toast{position:absolute;left:50%;bottom:18px;transform:translateX(-50%);background:var(--amber);color:#2b1a0b;font-weight:600;padding:10px 16px;border-radius:12px;
+  z-index:6;box-shadow:0 6px 20px rgba(0,0,0,.5);max-width:90%;text-align:center}
+.bg-end{position:absolute;inset:0;display:grid;place-items:center;background:rgba(15,8,3,.78);z-index:4;text-align:center;padding:20px}
+.bg-end .box{background:linear-gradient(160deg,var(--wood2),var(--wood));border:1px solid var(--amber);border-radius:16px;padding:22px 26px;max-width:340px}
+.bg-end h3{font-family:var(--serif);font-size:1.5rem;margin:0 0 6px}
+.bg-end p{margin:0 0 14px;color:var(--cream2)}
+.bg-end .row{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+@media (prefers-reduced-motion:reduce){.bg-card{transition:none}}
+.bg-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+@media (max-width:480px){.bg-head h2{flex-basis:100%}}
+
+/* Full screen (Bauble Blocks): the dialog fills the screen. */
+.bg-modal:fullscreen .bg-dialog{width:100vw;height:100vh;border-radius:0;border:0}

@@ -83,7 +83,7 @@ function sfx() {
   } catch (_) { /* no audio, no problem */ }
 }
 
-const reveal = () => { $('#stage').hidden = true; $('#next').hidden = false; };
+const reveal = () => { $('#stage').hidden = true; $('#next').hidden = false; document.body.style.overflow = 'auto'; document.documentElement.style.overflow = 'auto'; BakeryGames.renderHub($('#hub')); };
 
 // ---- the unwrap ----
 let opened = false;

@@ -46,7 +46,7 @@ html, body { margin: 0; height: 100%; overflow: hidden; color: #fff; font-family
 @keyframes pulse { 50% { opacity: .4; } }
 
 /* ---- next screen ---- */
-#next { position: fixed; inset: 0; display: grid; place-content: center; text-align: center; padding: 1rem; animation: in 1.2s ease-out;
+#next { position: fixed; inset: 0; overflow-y: auto; text-align: center; padding-top: 3rem; padding: 1rem; animation: in 1.2s ease-out;
   background: radial-gradient(circle at 50% 40%, color-mix(in srgb, var(--c1) 55%, #000), #050810 75%); }
 #next h1 { margin: 0; font: 600 clamp(2.5rem, 12vw, 6rem) "Brush Script MT", "Segoe Script", cursive; color: var(--c2); }
 #next p { opacity: .8; }
