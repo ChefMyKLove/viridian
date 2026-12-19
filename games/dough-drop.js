@@ -12,10 +12,15 @@
 .dd-cv:focus-visible{outline:3px solid var(--focus);outline-offset:2px}\
 .dd-ladder{display:flex;gap:3px;align-items:flex-end;justify-content:center;flex-wrap:nowrap;opacity:.95}\
 .dd-ladder canvas{display:block}\
+.dd-queue{display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap;font-size:.8rem;color:var(--cream2);min-height:34px}\
+.dd-queue .q{display:flex;align-items:center;gap:4px}\
+.dd-queue .q.now{color:var(--focus);font-weight:700}\
+.dd-queue small{color:var(--muted);text-transform:uppercase;letter-spacing:.06em;font-size:.65rem}\
+.dd-cv.pick{cursor:pointer;box-shadow:0 0 0 3px #ff8a3d,0 6px 20px rgba(0,0,0,.5)}\
 .dd-ladder span{color:var(--muted);font-size:.7rem;align-self:center}';
   function injectCss() { if (document.getElementById('dd-css')) return; var s = document.createElement('style'); s.id = 'dd-css'; s.textContent = CSS; document.head.appendChild(s); }
 
-  // ---------- pastry art (drawn once into sprites) ----------
+  // ---------- helpers ----------
   function rng(seed) { var s = seed; return function () { s = (s * 16807) % 2147483647; return s / 2147483647; }; }
   function disc(g, r, c1, c2) { var gr = g.createRadialGradient(-r * .3, -r * .35, r * .08, 0, 0, r); gr.addColorStop(0, c1); gr.addColorStop(1, c2); g.fillStyle = gr; g.beginPath(); g.arc(0, 0, r, 0, TWO_PI); g.fill(); }
   function outline(g, r, col) { g.lineWidth = Math.max(1.4, r * .055); g.strokeStyle = col || 'rgba(40,20,8,.65)'; g.beginPath(); g.arc(0, 0, r - g.lineWidth / 2, 0, TWO_PI); g.stroke(); }
@@ -23,24 +28,63 @@
   function bumps(g, r, n, b, fill) { g.fillStyle = fill; g.beginPath(); g.arc(0, 0, r - b, 0, TWO_PI); g.fill(); for (var i = 0; i < n; i++) { var a = (i + .5) / n * TWO_PI; g.beginPath(); g.arc(Math.cos(a) * (r - b), Math.sin(a) * (r - b), b, 0, TWO_PI); g.fill(); } }
   function spiral(g, r, turns, lw, col, ph) { g.strokeStyle = col; g.lineWidth = lw; g.lineCap = 'round'; g.beginPath(); for (var t = 0; t <= turns * TWO_PI; t += .1) { var rad = t / (turns * TWO_PI) * r, a = t + (ph || 0); var x = Math.cos(a) * rad, y = Math.sin(a) * rad; if (t === 0) g.moveTo(x, y); else g.lineTo(x, y); } g.stroke(); }
 
+  // ---------- ore art (drawn once into sprites) ----------
+  function stone(g, r, c1, c2) { disc(g, r, c1, c2); }
+  function chunks(g, r, seed, n, col, lo, hi, edge) {
+    var rg = rng(seed); g.save(); g.beginPath(); g.arc(0, 0, r * .9, 0, TWO_PI); g.clip();
+    for (var i = 0; i < n; i++) {
+      var a = rg() * TWO_PI, d = Math.sqrt(rg()) * r * .82, cx = Math.cos(a) * d, cy = Math.sin(a) * d, s = r * (lo + rg() * (hi - lo)), k = 5 + Math.floor(rg() * 3), ph = rg() * TWO_PI;
+      g.beginPath(); for (var j = 0; j < k; j++) { var aa = ph + j / k * TWO_PI, rr = s * (.65 + rg() * .45); var x = cx + Math.cos(aa) * rr, y = cy + Math.sin(aa) * rr; if (j) g.lineTo(x, y); else g.moveTo(x, y); } g.closePath();
+      g.fillStyle = Array.isArray(col) ? col[i % col.length] : col; g.fill();
+      if (edge) { g.strokeStyle = edge; g.lineWidth = Math.max(.8, r * .02); g.stroke(); }
+      g.fillStyle = 'rgba(255,255,255,.35)'; g.beginPath(); g.arc(cx - s * .25, cy - s * .3, s * .22, 0, TWO_PI); g.fill();
+    }
+    g.restore();
+  }
+  function glow(g, x, y, rad, col) { var gr = g.createRadialGradient(x, y, 0, x, y, rad); gr.addColorStop(0, col); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gr; g.beginPath(); g.arc(x, y, rad, 0, TWO_PI); g.fill(); }
+  function rim(g, r) { outline(g, r, 'rgba(0,0,0,.7)'); }
+  function facet(g, cx, cy, s, cols) { // a faceted gem (hexagon with inner facets)
+    var pts = []; for (var i = 0; i < 6; i++) { var a = i / 6 * TWO_PI - Math.PI / 2; pts.push([cx + Math.cos(a) * s, cy + Math.sin(a) * s * .95]); }
+    g.fillStyle = cols[1]; g.beginPath(); pts.forEach(function (p, i) { if (i) g.lineTo(p[0], p[1]); else g.moveTo(p[0], p[1]); }); g.closePath(); g.fill();
+    g.fillStyle = cols[0]; g.beginPath(); g.moveTo(pts[5][0], pts[5][1]); g.lineTo(pts[0][0], pts[0][1]); g.lineTo(cx, cy); g.closePath(); g.fill();
+    g.fillStyle = cols[2]; g.beginPath(); g.moveTo(pts[0][0], pts[0][1]); g.lineTo(pts[1][0], pts[1][1]); g.lineTo(cx, cy); g.closePath(); g.fill();
+    g.fillStyle = cols[3]; g.beginPath(); g.moveTo(pts[2][0], pts[2][1]); g.lineTo(pts[3][0], pts[3][1]); g.lineTo(cx, cy); g.closePath(); g.fill();
+    g.strokeStyle = 'rgba(0,0,0,.45)'; g.lineWidth = Math.max(.8, s * .06); g.beginPath(); pts.forEach(function (p, i) { if (i) g.lineTo(p[0], p[1]); else g.moveTo(p[0], p[1]); }); g.closePath(); g.stroke();
+  }
+
   var DRAW = [
-    function (g, r) { disc(g, r, '#f7e8c0', '#ffe08a'); outline(g, r); g.fillStyle = 'rgba(120,80,30,.5)'; g.beginPath(); g.ellipse(r * .2, r * .25, r * .22, r * .1, .6, 0, TWO_PI); g.fill(); gloss(g, r, .4); },
-    function (g, r) { disc(g, r, '#8a5368', '#2e1622'); g.strokeStyle = 'rgba(255,255,255,.18)'; g.lineWidth = r * .08; g.lineCap = 'round'; for (var i = -1; i <= 1; i++) { g.beginPath(); g.moveTo(-r * .55, i * r * .3); g.quadraticCurveTo(0, i * r * .3 + r * .18, r * .55, i * r * .3 - r * .06); g.stroke(); } outline(g, r); gloss(g, r, .3); },
-    function (g, r) { bumps(g, r, 12, r * .12, '#ffb454'); disc(g, r * .84, '#f6dd9d', '#d1a95c'); g.fillStyle = 'rgba(120,80,30,.45)'; for (var k = 0; k < 3; k++) for (var j = -1; j <= 1; j++) { g.beginPath(); g.arc(j * r * .26, (k - 1) * r * .22, r * .045, 0, TWO_PI); g.fill(); } outline(g, r, 'rgba(110,70,25,.7)'); gloss(g, r, .22); },
-    function (g, r) { disc(g, r, '#ebc07e', '#b27a35'); var rg = rng(5); g.fillStyle = 'rgba(255,240,200,.55)'; for (var i = 0; i < 14; i++) { var a = rg() * TWO_PI, d = (.55 + rg() * .38) * r; g.beginPath(); g.arc(Math.cos(a) * d, Math.sin(a) * d, r * .035, 0, TWO_PI); g.fill(); } var j = g.createRadialGradient(-r * .06, -r * .08, 1, 0, 0, r * .42); j.addColorStop(0, '#e58a62'); j.addColorStop(1, '#8e3a1e'); g.fillStyle = j; g.beginPath(); g.arc(0, 0, r * .4, 0, TWO_PI); g.fill(); g.strokeStyle = 'rgba(80,30,10,.5)'; g.lineWidth = r * .04; g.stroke(); outline(g, r); gloss(g, r, .22); },
-    function (g, r) { disc(g, r, '#f1d19a', '#c99655'); spiral(g, r * .86, 2.6, r * .15, '#8a4824'); spiral(g, r * .86, 2.6, r * .06, 'rgba(255,240,205,.5)', .25); outline(g, r); gloss(g, r, .24); },
-    function (g, r) { disc(g, r, '#e0a95e', '#a76e2c'); var gl = g.createRadialGradient(-r * .25, -r * .3, 1, 0, 0, r * .9); gl.addColorStop(0, '#effffb'); gl.addColorStop(1, '#b8f0e0'); g.fillStyle = gl; g.beginPath(); g.arc(0, 0, r * .86, 0, TWO_PI); g.fill(); var rg = rng(11), cols = ['#ff7a1a', '#5aa9d6', '#e0523a', '#7bd96b', '#ffffff']; g.lineCap = 'round'; g.lineWidth = r * .06; for (var i = 0; i < 26; i++) { var a = rg() * TWO_PI, d = (.4 + rg() * .42) * r, ang = rg() * 3.14; g.strokeStyle = cols[i % 5]; g.beginPath(); g.moveTo(Math.cos(a) * d, Math.sin(a) * d); g.lineTo(Math.cos(a) * d + Math.cos(ang) * r * .09, Math.sin(a) * d + Math.sin(ang) * r * .09); g.stroke(); } g.globalCompositeOperation = 'destination-out'; g.beginPath(); g.arc(0, 0, r * .27, 0, TWO_PI); g.fill(); g.globalCompositeOperation = 'source-over'; g.strokeStyle = 'rgba(70,35,10,.6)'; g.lineWidth = r * .05; g.beginPath(); g.arc(0, 0, r * .27, 0, TWO_PI); g.stroke(); outline(g, r); },
-    function (g, r) { bumps(g, r, 18, r * .08, '#e0aa62'); disc(g, r * .9, '#efc784', '#c48a45'); g.save(); g.beginPath(); g.arc(0, 0, r * .74, 0, TWO_PI); g.clip(); var f = g.createRadialGradient(0, 0, 1, 0, 0, r * .74); f.addColorStop(0, '#a8444e'); f.addColorStop(1, '#5c1e2e'); g.fillStyle = f; g.fillRect(-r, -r, r * 2, r * 2); g.strokeStyle = '#e8b574'; g.lineWidth = r * .11; for (var i = -4; i <= 4; i++) { g.beginPath(); g.moveTo(-r, i * r * .27 - r); g.lineTo(r, i * r * .27 + r); g.stroke(); g.beginPath(); g.moveTo(-r, i * r * .27 + r); g.lineTo(r, i * r * .27 - r); g.stroke(); } g.restore(); g.strokeStyle = '#c48a45'; g.lineWidth = r * .09; g.beginPath(); g.arc(0, 0, r * .76, 0, TWO_PI); g.stroke(); outline(g, r); gloss(g, r, .2); },
-    function (g, r) { disc(g, r, '#2fb98a', '#8a561f'); var rg = rng(23); g.fillStyle = 'rgba(255,245,215,.55)'; for (var i = 0; i < 40; i++) { var a = rg() * TWO_PI, d = Math.sqrt(rg()) * r * .92; g.beginPath(); g.arc(Math.cos(a) * d, Math.sin(a) * d, r * (.012 + rg() * .02), 0, TWO_PI); g.fill(); } g.lineCap = 'round'; for (var k = -1; k <= 1; k++) { g.strokeStyle = 'rgba(90,50,15,.5)'; g.lineWidth = r * .14; g.beginPath(); g.moveTo(-r * .55, k * r * .3 + r * .04); g.quadraticCurveTo(0, k * r * .3 - r * .2, r * .55, k * r * .3 + r * .04); g.stroke(); g.strokeStyle = '#f6dfaa'; g.lineWidth = r * .09; g.beginPath(); g.moveTo(-r * .55, k * r * .3); g.quadraticCurveTo(0, k * r * .3 - r * .22, r * .55, k * r * .3); g.stroke(); } outline(g, r); gloss(g, r, .2); },
-    function (g, r) { disc(g, r, '#e9c38a', '#b98543'); bumps(g, r * .98, 16, r * .08, '#fff3d6'); disc(g, r * .86, '#fffaf0', '#f0dcb0'); for (var i = 0; i < 14; i++) { var a = i / 14 * TWO_PI; g.fillStyle = i % 2 ? '#e8b04a' : '#5aa9d6'; g.beginPath(); g.arc(Math.cos(a) * r * .66, Math.sin(a) * r * .66, r * .065, 0, TWO_PI); g.fill(); } for (var p = 0; p < 8; p++) { var b = p / 8 * TWO_PI; g.fillStyle = '#f2a93b'; g.beginPath(); g.ellipse(Math.cos(b) * r * .22, Math.sin(b) * r * .22, r * .15, r * .07, b, 0, TWO_PI); g.fill(); } g.fillStyle = '#e0523a'; g.beginPath(); g.arc(0, 0, r * .1, 0, TWO_PI); g.fill(); outline(g, r); gloss(g, r, .2); },
+    // coal: black lumps
+    function (g, r) { stone(g, r, '#4a5057', '#15181b'); chunks(g, r, 3, 7, ['#262b30', '#0d0f11', '#33393f'], .14, .3, 'rgba(0,0,0,.5)'); rim(g, r); gloss(g, r, .3); },
+    // copper: orange stone with green patina
+    function (g, r) { stone(g, r, '#e8955a', '#8a4a22'); chunks(g, r, 7, 6, ['#3fb59a', '#2f8f7c'], .1, .2); chunks(g, r, 9, 6, ['#c8693a', '#f2a56c'], .1, .22, 'rgba(90,40,10,.5)'); rim(g, r); gloss(g, r, .35); },
+    // iron: grey stone with tan flecks
+    function (g, r) { stone(g, r, '#aab0b6', '#5c6268'); chunks(g, r, 13, 9, ['#e6c3a6', '#d2a07f', '#c9a58a'], .08, .18, 'rgba(70,50,40,.5)'); rim(g, r); gloss(g, r, .34); },
+    // gold: stone with gold nuggets
+    function (g, r) { stone(g, r, '#9a9fa4', '#4f5459'); chunks(g, r, 17, 7, ['#ffd23f', '#ffb81c', '#ffe680'], .12, .24, 'rgba(120,70,0,.6)'); rim(g, r); gloss(g, r, .34); },
+    // redstone: dark stone with glowing red dust
+    function (g, r) { stone(g, r, '#6a6e73', '#2c2f33'); var rg = rng(21), i; for (i = 0; i < 9; i++) { var a = rg() * TWO_PI, d = Math.sqrt(rg()) * r * .72; glow(g, Math.cos(a) * d, Math.sin(a) * d, r * .3, 'rgba(255,60,40,.55)'); }
+      chunks(g, r, 23, 9, ['#ff2a1c', '#d10f0f', '#ff5a36'], .06, .15); rim(g, r); gloss(g, r, .28); },
+    // lapis: deep blue with gold and white specks
+    function (g, r) { stone(g, r, '#3d63d0', '#14246e'); chunks(g, r, 29, 8, ['#2749b8', '#4f7cf0', '#1b2f86'], .1, .22, 'rgba(10,20,70,.6)'); chunks(g, r, 31, 8, ['#f6d64a', '#ffffff'], .025, .05); rim(g, r); gloss(g, r, .36); },
+    // emerald: stone holding green gems
+    function (g, r) { stone(g, r, '#8f979c', '#464c51'); var cols = ['#7bf0a3', '#17b25a', '#3fd77f', '#0c7a3a'];
+      facet(g, -r * .3, r * .1, r * .36, cols); facet(g, r * .3, -r * .12, r * .3, cols); facet(g, r * .12, r * .42, r * .24, cols); rim(g, r); gloss(g, r, .26); },
+    // diamond: big pale crystal
+    function (g, r) { disc(g, r, '#c9f6ff', '#4fbfd6'); var cols = ['#ffffff', '#9ee8f5', '#d6fbff', '#5fd0e6']; facet(g, 0, 0, r * .82, cols);
+      g.strokeStyle = 'rgba(255,255,255,.8)'; g.lineWidth = r * .04; g.beginPath(); g.moveTo(-r * .4, -r * .5); g.lineTo(-r * .1, -r * .15); g.stroke(); rim(g, r);
+      g.fillStyle = '#fff'; [[.45, -.55, .1], [-.5, .45, .07]].forEach(function (s) { g.beginPath(); g.moveTo(s[0] * r, (s[1] - s[2] * 2) * r); g.lineTo((s[0] + s[2] * .5) * r, s[1] * r); g.lineTo(s[0] * r, (s[1] + s[2] * 2) * r); g.lineTo((s[0] - s[2] * .5) * r, s[1] * r); g.closePath(); g.fill(); }); },
+    // amethyst: geode with purple crystal spikes
+    function (g, r) { disc(g, r, '#6c6f75', '#2f3236'); g.save(); g.beginPath(); g.arc(0, 0, r * .8, 0, TWO_PI); g.clip(); var bgc = g.createRadialGradient(0, 0, 1, 0, 0, r * .8); bgc.addColorStop(0, '#e9c6ff'); bgc.addColorStop(1, '#6a2fb0'); g.fillStyle = bgc; g.fillRect(-r, -r, 2 * r, 2 * r);
+      var rg = rng(41); for (var i = 0; i < 16; i++) { var a = i / 16 * TWO_PI + rg() * .2, L = r * (.35 + rg() * .3), w = r * .09; g.fillStyle = i % 2 ? '#b565f0' : '#8a3fd8'; g.beginPath(); g.moveTo(Math.cos(a) * r * .8 + Math.cos(a + 1.57) * w, Math.sin(a) * r * .8 + Math.sin(a + 1.57) * w); g.lineTo(Math.cos(a) * (r * .8 - L), Math.sin(a) * (r * .8 - L)); g.lineTo(Math.cos(a) * r * .8 - Math.cos(a + 1.57) * w, Math.sin(a) * r * .8 - Math.sin(a + 1.57) * w); g.closePath(); g.fill(); }
+      g.restore(); g.strokeStyle = 'rgba(0,0,0,.4)'; g.lineWidth = r * .03; g.beginPath(); g.arc(0, 0, r * .8, 0, TWO_PI); g.stroke(); rim(g, r); gloss(g, r, .3); },
+    // dragon egg: obsidian with purple glow and scales
     function (g, r) {
-      var halo = g.createRadialGradient(0, 0, r * .7, 0, 0, r * 1.06); halo.addColorStop(0, 'rgba(255,211,107,.55)'); halo.addColorStop(1, 'rgba(255,211,107,0)'); g.fillStyle = halo; g.beginPath(); g.arc(0, 0, r * 1.06, 0, TWO_PI); g.fill();
-      disc(g, r * .96, '#ffe08a', '#b8760e'); g.save(); g.beginPath(); g.arc(0, 0, r * .82, 0, TWO_PI); g.clip(); g.strokeStyle = 'rgba(122,66,6,.55)'; g.lineWidth = r * .035; var s = r * .2;
-      for (var row = -6; row <= 6; row++) for (var col = -6; col <= 6; col++) { var cx = col * s * 1.732 + (row % 2 ? s * .866 : 0), cy = row * s * 1.5; g.beginPath(); for (var k = 0; k < 6; k++) { var a = k / 6 * TWO_PI + Math.PI / 6; var x = cx + Math.cos(a) * s * .98, y = cy + Math.sin(a) * s * .98; if (k) g.lineTo(x, y); else g.moveTo(x, y); } g.closePath(); g.stroke(); }
-      g.restore();
-      for (var i = 0; i < 20; i++) { var an = i / 20 * TWO_PI; g.fillStyle = '#fff6dc'; g.beginPath(); g.arc(Math.cos(an) * r * .88, Math.sin(an) * r * .88, r * .045, 0, TWO_PI); g.fill(); }
-      g.fillStyle = '#fff6dc'; g.strokeStyle = '#8a5a0c'; g.lineWidth = r * .03; g.beginPath(); for (var q = 0; q < 8; q++) { var rr = q % 2 ? r * .1 : r * .24, aa = q * Math.PI / 4 - Math.PI / 2; var xx = Math.cos(aa) * rr, yy = Math.sin(aa) * rr; if (q) g.lineTo(xx, yy); else g.moveTo(xx, yy); } g.closePath(); g.fill(); g.stroke();
-      outline(g, r * .96, 'rgba(100,55,5,.7)'); gloss(g, r, .3);
+      var halo = g.createRadialGradient(0, 0, r * .7, 0, 0, r * 1.08); halo.addColorStop(0, 'rgba(190,90,255,.6)'); halo.addColorStop(1, 'rgba(190,90,255,0)'); g.fillStyle = halo; g.beginPath(); g.arc(0, 0, r * 1.08, 0, TWO_PI); g.fill();
+      disc(g, r * .96, '#2b1d45', '#07030f'); g.save(); g.beginPath(); g.arc(0, 0, r * .92, 0, TWO_PI); g.clip();
+      var s = r * .2; g.strokeStyle = 'rgba(190,110,255,.5)'; g.lineWidth = r * .03; for (var row = -6; row <= 6; row++) for (var col = -6; col <= 6; col++) { var cx = col * s * 1.7 + (row % 2 ? s * .85 : 0), cy = row * s * .85; g.beginPath(); g.arc(cx, cy, s * .85, 0, Math.PI); g.stroke(); }
+      var rg = rng(47); for (var i = 0; i < 7; i++) { var a = rg() * TWO_PI, d = Math.sqrt(rg()) * r * .7; glow(g, Math.cos(a) * d, Math.sin(a) * d, r * .22, 'rgba(255,120,255,.5)'); }
+      g.restore(); g.strokeStyle = '#ff9bff'; g.lineWidth = r * .04; g.lineCap = 'round'; g.beginPath(); g.moveTo(-r * .1, -r * .6); g.lineTo(r * .1, -r * .25); g.lineTo(-r * .08, r * .05); g.lineTo(r * .12, r * .4); g.stroke();
+      outline(g, r * .96, 'rgba(230,170,255,.8)'); gloss(g, r, .28);
     }
   ];
 
@@ -52,13 +96,15 @@
     var cv = document.createElement('canvas'); cv.className = 'dd-cv'; cv.tabIndex = 0; cv.setAttribute('role', 'application');
     cv.setAttribute('aria-label', 'Ore Drop. Left and right arrows move the next ore, space or enter drops it. Two of a kind merge into the next ore.');
     wrap.appendChild(cv);
+    var queueEl = document.createElement('div'); queueEl.className = 'dd-queue'; queueEl.setAttribute('aria-live', 'polite'); wrap.insertBefore(queueEl, cv);
     var ladder = document.createElement('div'); ladder.className = 'dd-ladder'; ladder.setAttribute('aria-hidden', 'true'); wrap.appendChild(ladder);
     var g = cv.getContext('2d');
-    var sprites = [], bodies, parts, score, held, next, holdX, over, canDrop, raf = 0, last = 0, acc = 0, frame = 0, nid = 1, rings, ptrDown = false, highest;
+    var sprites = [], bodies, parts, score, held, next, later = [], swaps = 3, takeouts = 1, picking = false, pickIdx = -1, holdX, over, canDrop, raf = 0, last = 0, acc = 0, frame = 0, nid = 1, rings, ptrDown = false, highest;
 
     ctx.seg('Mode', [{ label: 'Cozy', value: 'cozy' }, { label: 'Challenge', value: 'challenge' }], mode, function (v) { mode = v; ctx.set('mode', v); newGame(); });
     var stat = ctx.stat(); ctx.grow();
     var bNudge = ctx.button('Nudge', nudge);
+    var bSwap = ctx.button('Swap', swap), bTake = ctx.button('Take one out', toggleTake);
 
     function size() {
       var inn = ctx.inner(), availH = inn.h - 56, availW = inn.w;
@@ -75,24 +121,45 @@
       });
       ladder.innerHTML = '';
       R.forEach(function (r, lv) {
-        var c = document.createElement('canvas'), d = Math.min(26, 10 + lv * 1.9), sc = d / (2 * r + 16); c.width = c.height = Math.ceil(d * 2); c.style.width = c.style.height = Math.ceil(d) + 'px';
+        var c = document.createElement('canvas'), d = Math.min(26, 10 + lv * 1.9), sc = d / (2 * r + 16); c.width = c.height = Math.ceil(d * 2); c.style.width = c.style.height = Math.ceil(d) + 'px'; c.title = NAMES[lv];
         var x = c.getContext('2d'); x.scale(2, 2); x.translate(d / 2, d / 2); x.scale(sc * 1.0, sc * 1.0); DRAW[lv](x, r); ladder.appendChild(c);
         if (lv < R.length - 1) { var sp = document.createElement('span'); sp.textContent = '›'; ladder.appendChild(sp); }
       });
     }
+    function mini(lv, d) {
+      var c = document.createElement('canvas'), sc = d / (2 * R[lv] + 16); c.width = c.height = Math.ceil(d * 2); c.style.width = c.style.height = Math.ceil(d) + 'px';
+      var x = c.getContext('2d'); x.scale(2, 2); x.translate(d / 2, d / 2); x.scale(sc, sc); DRAW[lv](x, R[lv]); return c;
+    }
+    function renderQueue() {
+      queueEl.innerHTML = '';
+      [held, next, later[0], later[1]].forEach(function (lv, i) {
+        var q = document.createElement('span'); q.className = 'q' + (i ? '' : ' now');
+        var tag = document.createElement('small'); tag.textContent = i ? (i === 1 ? 'next' : 'then') : 'now'; q.appendChild(tag);
+        q.appendChild(mini(lv, i ? 24 : 30)); q.appendChild(document.createTextNode(NAMES[lv])); queueEl.appendChild(q);
+      });
+      bSwap.textContent = 'Swap (' + swaps + ')'; bSwap.disabled = swaps < 1 || over;
+      bTake.textContent = picking ? 'Cancel' : 'Take one out (' + takeouts + ')'; bTake.disabled = (takeouts < 1 && !picking) || over;
+    }
+    function swap() { if (swaps < 1 || over) return; var t = held; held = next; next = t; swaps--; ctx.sfx('tap'); renderQueue(); ctx.say('Swapped. Now ' + NAMES[held] + ', next ' + NAMES[next]); }
+    function toggleTake() {
+      if (over) return; if (picking) { picking = false; cv.classList.remove('pick'); renderQueue(); return; }
+      if (takeouts < 1 || !bodies.length) return; picking = true; pickIdx = -1; cv.classList.add('pick'); renderQueue();
+      ctx.toast('Tap the ore you want to take out.'); ctx.say('Pick an ore to remove. Left and right arrows choose, Enter removes, Escape cancels.');
+    }
+    function takeOut(b) { crumbs(b.x, b.y, b.lv); b.dead = true; bodies = bodies.filter(function (x) { return !x.dead; }); takeouts--; picking = false; pickIdx = -1; cv.classList.remove('pick'); ctx.sfx('pop', 2); renderQueue(); ctx.say('Removed a ' + NAMES[b.lv]); }
     function pick() { var w = [5, 4, 3, 2, 1], t = Math.random() * 15, a = 0; for (var i = 0; i < 5; i++) { a += w[i]; if (t < a) return i; } return 0; }
     function newGame() {
-      bodies = []; parts = []; rings = []; score = 0; over = false; canDrop = true; held = pick(); next = pick(); holdX = (X0 + X1) / 2; frame = 0;
+      bodies = []; parts = []; rings = []; score = 0; over = false; canDrop = true; held = pick(); next = pick(); later = [pick(), pick()]; swaps = 3; takeouts = 1; picking = false; pickIdx = -1; cv.classList.remove('pick'); holdX = (X0 + X1) / 2; frame = 0;
       Array.prototype.forEach.call(root.querySelectorAll('.bg-end'), function (e) { e.remove(); });
-      updStat(); ctx.say('New game. Drop an ore.');
+      updStat(); renderQueue(); ctx.say('New game. Drop a ' + NAMES[held] + '.');
     }
-    function updStat() { stat.innerHTML = 'Score <b>' + score + '</b> · Best <b>' + best + '</b>'; bNudge.disabled = mode !== 'cozy' || over; }
+    function updStat() { if (typeof renderQueue === 'function' && queueEl.firstChild) { bSwap.disabled = swaps < 1 || over; bTake.disabled = (takeouts < 1 && !picking) || over; } stat.innerHTML = 'Score <b>' + score + '</b> · Best <b>' + best + '</b>'; bNudge.disabled = mode !== 'cozy' || over; }
     function clampX(x, lv) { return Math.max(X0 + R[lv] + 1, Math.min(X1 - R[lv] - 1, x)); }
 
     function drop() {
-      if (over || !canDrop) return; ctx.sfx('place');
+      if (over || !canDrop || picking) return; ctx.sfx('place');
       var x = clampX(holdX, held), b = { id: nid++, x: x, y: SPAWN_Y, px: x, py: SPAWN_Y, r: R[held], lv: held, m: R[held] * R[held], ang: Math.random() * 6, born: frame, pop: 0, over: 0, dead: false };
-      bodies.push(b); held = next; next = pick(); canDrop = false; setTimeout(function () { canDrop = true; }, ctx.reduced ? 250 : 480);
+      bodies.push(b); held = next; next = later.shift(); later.push(pick()); canDrop = false; renderQueue(); setTimeout(function () { canDrop = true; }, ctx.reduced ? 250 : 480);
     }
     function nudge() { bodies.forEach(function (b) { b.px -= (Math.random() - .5) * 5; b.py += 3 + Math.random() * 3; }); ctx.sfx('tap'); }
 
@@ -135,7 +202,7 @@
       if (score > best) { best = score; ctx.set('best', best); }
     }
     function crumbs(x, y, lv) {
-      if (ctx.reduced) return; var cols = ['#f2c36b', '#e0a95e', '#e0523a', '#fff0c8'];
+      if (ctx.reduced) return; var cols = ['#9aa3a8', '#6d767b', '#c9d3d8', '#e8f1f4'];
       for (var i = 0; i < 8 + lv; i++) { var a = Math.random() * TWO_PI, sp = 1 + Math.random() * 2.6; parts.push({ x: x, y: y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 1, life: 28 + Math.random() * 14, c: cols[i % 4], s: 1.5 + Math.random() * 2 }); }
     }
     function checkOver(dt) {
@@ -155,26 +222,33 @@
       }
     }
 
+    function label(x, y, text, r) {
+      var fs = Math.max(7.5, Math.min(14, r * .46)); g.font = '700 ' + fs + 'px system-ui,sans-serif';
+      var w = g.measureText(text).width; if (w > r * 1.7) { fs = fs * r * 1.7 / w; g.font = '700 ' + fs + 'px system-ui,sans-serif'; }
+      g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round'; g.lineWidth = 3; g.strokeStyle = 'rgba(0,0,0,.75)'; g.strokeText(text, x, y); g.fillStyle = '#fff'; g.fillText(text, x, y); g.textBaseline = 'alphabetic';
+    }
     function draw() {
       g.setTransform(k, 0, 0, k, 0, 0); g.clearRect(0, 0, W, H);
       // crate and backdrop
-      var bg = g.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, '#2a180d'); bg.addColorStop(1, '#4a2e18'); g.fillStyle = bg; g.fillRect(0, 0, W, H);
-      var lamp = g.createRadialGradient(W / 2, 20, 10, W / 2, 20, 360); lamp.addColorStop(0, 'rgba(255,200,110,.38)'); lamp.addColorStop(1, 'rgba(255,200,110,0)'); g.fillStyle = lamp; g.fillRect(0, 0, W, H);
+      var bg = g.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, '#0d1a20'); bg.addColorStop(1, '#1d313a'); g.fillStyle = bg; g.fillRect(0, 0, W, H);
+      var lamp = g.createRadialGradient(W / 2, 20, 10, W / 2, 20, 360); lamp.addColorStop(0, 'rgba(120,230,255,.22)'); lamp.addColorStop(1, 'rgba(120,230,255,0)'); g.fillStyle = lamp; g.fillRect(0, 0, W, H);
       g.strokeStyle = 'rgba(0,0,0,.18)'; g.lineWidth = 2; for (var y = 150; y < FLOOR; y += 46) { g.beginPath(); g.moveTo(X0, y); g.lineTo(X1, y); g.stroke(); }
       // walls
-      var wall = g.createLinearGradient(0, 0, X0, 0); wall.addColorStop(0, '#5a3719'); wall.addColorStop(1, '#7d4f27');
-      g.fillStyle = wall; g.fillRect(0, LINE - 40, X0, H - LINE + 40); g.fillStyle = '#7d4f27'; g.fillRect(X1, LINE - 40, W - X1, H - LINE + 40);
+      var wall = g.createLinearGradient(0, 0, X0, 0); wall.addColorStop(0, '#26343a'); wall.addColorStop(1, '#46585f');
+      g.fillStyle = wall; g.fillRect(0, LINE - 40, X0, H - LINE + 40); g.fillStyle = '#46585f'; g.fillRect(X1, LINE - 40, W - X1, H - LINE + 40);
       g.fillStyle = 'rgba(0,0,0,.25)'; g.fillRect(X0 - 2, LINE - 40, 2, H); g.fillRect(X1, LINE - 40, 2, H);
-      var fl = g.createLinearGradient(0, FLOOR, 0, H); fl.addColorStop(0, '#0f5c55'); fl.addColorStop(1, '#4a2c12'); g.fillStyle = fl; g.fillRect(0, FLOOR, W, H - FLOOR);
+      var fl = g.createLinearGradient(0, FLOOR, 0, H); fl.addColorStop(0, '#0f5c55'); fl.addColorStop(1, '#23272b'); g.fillStyle = fl; g.fillRect(0, FLOOR, W, H - FLOOR);
       g.fillStyle = 'rgba(255,230,180,.12)'; g.fillRect(0, FLOOR, W, 3);
       // danger line
-      g.save(); g.setLineDash([10, 8]); g.lineWidth = 2; g.strokeStyle = highest ? (frame % 30 < 15 ? '#f2a93b' : '#e0523a') : 'rgba(246,231,200,.28)'; g.beginPath(); g.moveTo(X0, LINE); g.lineTo(X1, LINE); g.stroke(); g.restore();
+      g.save(); g.setLineDash([10, 8]); g.lineWidth = 2; g.strokeStyle = highest ? (frame % 30 < 15 ? '#f2a93b' : '#e0523a') : 'rgba(200,240,255,.3)'; g.beginPath(); g.moveTo(X0, LINE); g.lineTo(X1, LINE); g.stroke(); g.restore();
       // bodies
       bodies.forEach(function (b) {
         var sp = sprites[b.lv], pad = sp._pad, sc = 1 + (b.pop > 0 ? .22 * b.pop / 12 : 0);
         g.save(); g.translate(b.x, b.y); g.rotate(b.ang); g.scale(sc, sc); g.drawImage(sp, -(b.r + pad), -(b.r + pad), (b.r + pad) * 2, (b.r + pad) * 2); g.restore();
+        label(b.x, b.y, NAMES[b.lv], b.r);
         if (b.pop > 0) b.pop--;
       });
+      if (picking && pickIdx >= 0 && bodies[pickIdx]) { var pb = bodies[pickIdx]; g.strokeStyle = '#ff8a3d'; g.lineWidth = 4; g.beginPath(); g.arc(pb.x, pb.y, pb.r + 3, 0, TWO_PI); g.stroke(); }
       rings.forEach(function (rg) { g.strokeStyle = 'rgba(255,224,150,' + (1 - rg.t / 14) + ')'; g.lineWidth = 3; g.beginPath(); g.arc(rg.x, rg.y, rg.r * (.8 + rg.t / 14 * .7), 0, TWO_PI); g.stroke(); rg.t++; });
       rings = rings.filter(function (r) { return r.t < 14; });
       parts.forEach(function (p) { p.x += p.vx; p.y += p.vy; p.vy += .12; p.life--; g.globalAlpha = Math.max(0, p.life / 30); g.fillStyle = p.c; g.fillRect(p.x, p.y, p.s, p.s); }); g.globalAlpha = 1;
@@ -184,9 +258,7 @@
         var hx = clampX(holdX, held), sp2 = sprites[held], pd = sp2._pad;
         g.save(); g.globalAlpha = canDrop ? .95 : .35; g.drawImage(sp2, hx - R[held] - pd, SPAWN_Y - R[held] - pd, (R[held] + pd) * 2, (R[held] + pd) * 2); g.restore();
         if (canDrop) { g.save(); g.strokeStyle = 'rgba(246,231,200,.18)'; g.setLineDash([3, 7]); g.beginPath(); g.moveTo(hx, SPAWN_Y + R[held]); g.lineTo(hx, FLOOR); g.stroke(); g.restore(); }
-        // next preview
-        g.fillStyle = 'rgba(246,231,200,.7)'; g.font = '12px system-ui,sans-serif'; g.textAlign = 'right'; g.fillText('next', W - 14, 24);
-        var np = sprites[next], nsc = Math.min(1, 24 / R[next]), npd = np._pad; g.save(); g.translate(W - 34, 52); g.scale(nsc, nsc); g.drawImage(np, -(R[next] + npd), -(R[next] + npd), (R[next] + npd) * 2, (R[next] + npd) * 2); g.restore();
+        g.fillStyle = '#fff'; g.font = '700 13px system-ui,sans-serif'; g.textAlign = 'center'; g.lineWidth = 3; g.strokeStyle = 'rgba(0,0,0,.7)'; g.strokeText(NAMES[held], hx, 18); g.fillText(NAMES[held], hx, 18);
       }
     }
     function loop(t) {
@@ -196,18 +268,25 @@
     }
     // input
     function lx(e) { var r = cv.getBoundingClientRect(); return (e.clientX - r.left) * (W / r.width); }
-    cv.addEventListener('pointerdown', function (e) { ptrDown = true; holdX = lx(e); try { cv.setPointerCapture(e.pointerId); } catch (x) {} });
+    cv.addEventListener('pointerdown', function (e) {
+      if (picking) { var r0 = cv.getBoundingClientRect(), px = (e.clientX - r0.left) * (W / r0.width), py = (e.clientY - r0.top) * (H / r0.height), hit = null; bodies.forEach(function (b) { var dx = b.x - px, dy = b.y - py; if (dx * dx + dy * dy <= b.r * b.r && (!hit || b.lv < hit.lv)) hit = b; }); if (hit) takeOut(hit); return; }
+      ptrDown = true; holdX = lx(e); try { cv.setPointerCapture(e.pointerId); } catch (x) {} });
     cv.addEventListener('pointermove', function (e) { holdX = lx(e); });
     cv.addEventListener('pointerup', function (e) { if (ptrDown) { holdX = lx(e); ptrDown = false; drop(); } });
     cv.addEventListener('pointercancel', function () { ptrDown = false; });
     cv.addEventListener('keydown', function (e) {
       var kx = e.key;
+      if (picking) { var ord = bodies.map(function (b, i) { return i; }).sort(function (a, b) { return bodies[a].x - bodies[b].x; }), p = ord.indexOf(pickIdx);
+        if (kx === 'ArrowRight') pickIdx = ord[(p + 1) % ord.length]; else if (kx === 'ArrowLeft') pickIdx = ord[(p - 1 + ord.length) % ord.length]; else if (kx === 'Enter' || kx === ' ') { if (bodies[pickIdx]) takeOut(bodies[pickIdx]); } else if (kx === 'Escape') toggleTake(); else return;
+        if (pickIdx >= 0 && bodies[pickIdx] && picking) ctx.say(NAMES[bodies[pickIdx].lv]); e.preventDefault(); e.stopPropagation(); return; }
+      if (kx === 's' || kx === 'S') { swap(); e.preventDefault(); return; }
+      if (kx === 't' || kx === 'T') { toggleTake(); e.preventDefault(); return; }
       if (kx === 'ArrowLeft') holdX = clampX(holdX, held) - 14; else if (kx === 'ArrowRight') holdX = clampX(holdX, held) + 14;
       else if (kx === ' ' || kx === 'Enter' || kx === 'ArrowDown') drop(); else return; e.preventDefault();
     });
     document.addEventListener('visibilitychange', onVis); function onVis() { last = 0; acc = 0; }
 
-    if (window.__BG_TEST) window.__dd = { bodies: function () { return bodies; }, score: function () { return score; }, over: function () { return over; } };
+    if (window.__BG_TEST) window.__dd = { bodies: function () { return bodies; }, score: function () { return score; }, over: function () { return over; }, swap: swap, take: toggleTake, takeOut: takeOut, q: function () { return [held, next].concat(later); }, left: function () { return [swaps, takeouts]; } };
     newGame(); size(); last = 0; raf = requestAnimationFrame(loop);
     var ro = null; try { ro = new ResizeObserver(function () { size(); }); ro.observe(root); } catch (e) {}
     return { newGame: newGame, destroy: function () { cancelAnimationFrame(raf); document.removeEventListener('visibilitychange', onVis); if (ro) ro.disconnect(); } };
@@ -215,8 +294,8 @@
 
   BakeryGames.register({
     id: 'dough-drop', title: 'Ore Drop', tag: 'Physics · merge', blurb: 'Drop ore into the cave. Two of a kind merge into the next: coal, copper, iron, gold, redstone, lapis, emerald, diamond, amethyst, dragon egg.',
-    icon: '<svg viewBox="0 0 120 80" width="120" height="80" aria-hidden="true"><defs><radialGradient id="id1" cx="38%" cy="30%" r="80%"><stop offset="0" stop-color="#effffb"/><stop offset="1" stop-color="#b8f0e0"/></radialGradient></defs><circle cx="38" cy="46" r="26" fill="#2fb98a" stroke="#0d4a45" stroke-width="2"/><circle cx="38" cy="46" r="21" fill="url(#id1)"/><circle cx="38" cy="46" r="7" fill="#06121a"/><circle cx="82" cy="58" r="17" fill="#ffb454" stroke="#0f5c55" stroke-width="2"/><circle cx="82" cy="58" r="7" fill="#e0523a"/><circle cx="92" cy="26" r="11" fill="#ffe08a" stroke="#0f5c55" stroke-width="2"/><circle cx="62" cy="22" r="7" fill="#5c2f45"/></svg>',
-    help: '<p>Move the next ore left and right, then drop it. When two of the same kind touch, they merge into the next one up the ladder shown under the cave.</p><ul><li><b>Touch or mouse:</b> slide to aim, release to drop. <b>Keyboard:</b> arrows aim, Space or Enter drops.</li><li>Two dragon eggs make each other vanish for a bonus.</li><li><b>Cozy:</b> if the cave fills past the dashed line, the smallest ore crumbles away. There is no way to lose, and Nudge gives the pile a shake.</li><li><b>Challenge:</b> if an ore stays above the dashed line for two seconds, the game ends.</li></ul>',
+    icon: '<svg viewBox="0 0 120 80" width="120" height="80" aria-hidden="true"><circle cx="30" cy="48" r="20" fill="#2a2f34" stroke="#000" stroke-opacity=".6" stroke-width="2"/><circle cx="24" cy="42" r="5" fill="#fff" opacity=".25"/><circle cx="72" cy="52" r="24" fill="#8f979c" stroke="#000" stroke-opacity=".6" stroke-width="2"/><path d="M60 46l8-6 8 4-2 9-9 3zM74 58l7-3 5 6-6 5z" fill="#ffd23f" stroke="#7a4600" stroke-width="1"/><circle cx="100" cy="26" r="14" fill="#c9f6ff" stroke="#000" stroke-opacity=".6" stroke-width="2"/><path d="M100 15l9 7v10l-9 7-9-7V22z" fill="#6fe0f2" stroke="#06121a" stroke-width="1.2"/><path d="M92 22l8-7 9 7z" fill="#fff"/></svg>',
+    help: '<p>Move the next ore left and right, then drop it. When two of the same kind touch, they merge into the next one up the ladder shown under the cave.</p><ul><li><b>Touch or mouse:</b> slide to aim, release to drop. <b>Keyboard:</b> arrows aim, Space or Enter drops.</li><li>Two dragon eggs make each other vanish for a bonus.</li><li><b>Names:</b> every ore shows its name. The strip above the cave shows what is dropping now and the next three.</li><li><b>Swap</b> (3 per game, or press S) trades the ore you hold with the next one.</li><li><b>Take one out</b> (once per game, or press T) lets you pick any one ore in the pile and remove it. Tap it, or use the arrows and Enter.</li><li><b>Cozy:</b> if the cave fills past the dashed line, the smallest ore crumbles away. There is no way to lose, and Nudge gives the pile a shake.</li><li><b>Challenge:</b> if an ore stays above the dashed line for two seconds, the game ends.</li></ul>',
     mount: mount
   });
 })();

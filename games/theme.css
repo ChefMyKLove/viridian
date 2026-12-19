@@ -28,24 +28,24 @@
 .bg-modal{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;background:rgba(2,8,12,.82);padding:0}
 .bg-modal[hidden]{display:none}
 .bg-dialog{display:flex;flex-direction:column;width:min(100vw,720px);height:min(100dvh,900px);
-  background:radial-gradient(ellipse 90% 40% at 50% -5%,rgba(242,169,59,.22),transparent 70%),linear-gradient(180deg,#2a1a0f,#170d06);
-  color:var(--cream);border-radius:0;border:1px solid rgba(232,176,74,.3);box-shadow:0 20px 60px rgba(0,0,0,.6);overflow:hidden}
+  background:radial-gradient(ellipse 90% 40% at 50% -5%,rgba(120,230,255,.22),transparent 70%),linear-gradient(180deg,#06121a,#04101a);
+  color:var(--cream);border-radius:0;border:1px solid rgba(120,230,255,.3);box-shadow:0 20px 60px rgba(0,0,0,.6);overflow:hidden}
 @media(min-width:760px){.bg-dialog{border-radius:18px;height:min(94vh,900px)}}
-.bg-head{display:flex;align-items:center;gap:5px;padding:8px 10px;border-bottom:1px solid rgba(232,176,74,.2);flex-wrap:wrap}
+.bg-head{display:flex;align-items:center;gap:5px;padding:8px 10px;border-bottom:1px solid rgba(120,230,255,.2);flex-wrap:wrap}
 .bg-head h2{font-family:var(--serif);font-size:1.05rem;margin:0 auto 0 2px;font-weight:600;white-space:nowrap}
 .bg-head .bg-btn{padding:0 9px;font-size:.8rem}
-.bg-btn{font:inherit;font-size:.85rem;color:var(--cream);background:rgba(246,231,200,.08);border:1px solid rgba(232,176,74,.35);
+.bg-btn{font:inherit;font-size:.85rem;color:var(--cream);background:rgba(220,250,245,.08);border:1px solid rgba(120,230,255,.35);
   border-radius:10px;padding:0 12px;min-height:44px;min-width:44px;cursor:pointer}
-.bg-btn:hover{background:rgba(246,231,200,.16)}
+.bg-btn:hover{background:rgba(220,250,245,.16)}
 .bg-btn:focus-visible,.bg-seg button:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
-.bg-btn[aria-pressed="true"]{background:var(--amber);color:#2b1a0b;border-color:var(--amber)}
-.bg-btn.primary{background:var(--amber);color:#2b1a0b;border-color:var(--amber);font-weight:600}
+.bg-btn[aria-pressed="true"]{background:var(--amber);color:#06121a;border-color:var(--amber)}
+.bg-btn.primary{background:var(--amber);color:#06121a;border-color:var(--amber);font-weight:600}
 .bg-btn:disabled{opacity:.4;cursor:default}
-.bg-bar{display:flex;gap:8px;align-items:center;padding:8px 12px;flex-wrap:wrap;border-bottom:1px solid rgba(232,176,74,.12);font-size:.85rem;color:var(--cream2)}
+.bg-bar{display:flex;gap:8px;align-items:center;padding:8px 12px;flex-wrap:wrap;border-bottom:1px solid rgba(120,230,255,.12);font-size:.85rem;color:var(--cream2)}
 .bg-bar .grow{flex:1}
-.bg-seg{display:inline-flex;border:1px solid rgba(232,176,74,.35);border-radius:10px;overflow:hidden}
+.bg-seg{display:inline-flex;border:1px solid rgba(120,230,255,.35);border-radius:10px;overflow:hidden}
 .bg-seg button{font:inherit;font-size:.85rem;color:var(--cream);background:transparent;border:0;padding:0 12px;min-height:44px;cursor:pointer}
-.bg-seg button[aria-pressed="true"]{background:var(--amber);color:#2b1a0b;font-weight:600}
+.bg-seg button[aria-pressed="true"]{background:var(--amber);color:#06121a;font-weight:600}
 .bg-body{flex:1;min-height:0;position:relative;overflow:auto;padding:10px 12px 14px;-webkit-overflow-scrolling:touch}
 .bg-stat b{color:var(--amber);font-variant-numeric:tabular-nums}
 .bg-live{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
@@ -53,7 +53,7 @@
 .bg-help h3{font-family:var(--serif);margin:0 0 8px;font-size:1.3rem}
 .bg-help ul{padding-left:1.2em;margin:8px 0 16px}
 .bg-help li{margin:4px 0}
-.bg-toast{position:absolute;left:50%;bottom:18px;transform:translateX(-50%);background:var(--amber);color:#2b1a0b;font-weight:600;padding:10px 16px;border-radius:12px;
+.bg-toast{position:absolute;left:50%;bottom:18px;transform:translateX(-50%);background:var(--amber);color:#06121a;font-weight:600;padding:10px 16px;border-radius:12px;
   z-index:6;box-shadow:0 6px 20px rgba(0,0,0,.5);max-width:90%;text-align:center}
 .bg-end{position:absolute;inset:0;display:grid;place-items:center;background:rgba(15,8,3,.78);z-index:4;text-align:center;padding:20px}
 .bg-end .box{background:linear-gradient(160deg,var(--wood2),var(--wood));border:1px solid var(--amber);border-radius:16px;padding:22px 26px;max-width:340px}
