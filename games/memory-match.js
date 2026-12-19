@@ -2,20 +2,20 @@
 (function () {
   'use strict';
   var SETS = {
-    bakes: { label: 'Bakes', e: '🍞 🥐 🥖 🥨 🥯 🥞 🧇 🧀 🍳 🥓 🍗 🍕 🌭 🍔 🍟 🌮 🌯 🥗 🍝 🍜 🍣 🍤 🍙 🍰 🎂 🧁 🍩 🍪 🍫 🍬 🍭 🍮' },
+    dragons: { label: 'Dragons', e: '🐉 🐲 🔥 🌋 💎 ⚔️ 🛡️ 🏹 ⛏️ 🪓 🧱 🌲 🍄 🦇 🐺 🕷️ 🧟 💀 👑 🏰 🗝️ 📜 🧪 🔮 ⭐ 🌙 ⚡ 🪨 🌿 🦉 🐗 🦎' },
     animals: { label: 'Animals', e: '🐶 🐱 🐭 🐹 🐰 🦊 🐻 🐼 🐨 🐯 🦁 🐮 🐷 🐸 🐵 🐔 🐧 🐦 🐤 🦆 🦉 🦇 🐺 🐗 🐴 🦄 🐝 🐛 🦋 🐌 🐞 🐢' },
     space: { label: 'Sky', e: '🚀 🛸 🌍 🌙 ⭐ 🌟 ☄️ 🪐 🌞 🌈 🌊 🔭 🛰️ 👽 🤖 👾 🌋 🏔️ 🌵 🌴 🌲 🍄 🔥 💧 ⚡ ❄️ ☁️ 🌪️ 🌑 🌕 🌠 🧭' },
     sports: { label: 'Sports', e: '⚽ 🏀 🏈 ⚾ 🎾 🏐 🏉 🎱 🏓 🏸 🥊 🥋 ⛳ 🎯 🎳 🏹 🛹 🛼 🏂 🎿 ⛸️ 🏆 🥇 🎮 🕹️ 🎲 🧩 🎸 🥁 🎺 🎻 🎧' },
     wheels: { label: 'Wheels', e: '🚗 🚕 🚙 🚌 🏎️ 🚓 🚑 🚒 🚜 🏍️ 🚲 🛵 🚂 🚁 ✈️ 🚢 ⛵ 🚤 🛶 🚀 🛻 🚚 🚛 🚎 🚐 🛴 🛺 🚃 🚄 🚇 🛥️ 🚡' }
   };
-  SETS.mixed = { label: 'Mixed', e: ['bakes', 'animals', 'space', 'sports', 'wheels'].map(function (k) { return SETS[k].e; }).join(' ') };
+  SETS.mixed = { label: 'Mixed', e: ['dragons', 'animals', 'space', 'sports', 'wheels'].map(function (k) { return SETS[k].e; }).join(' ') };
   var SIZES = { '4x4': [4, 4], '6x4': [6, 4], '6x6': [6, 6], '8x8': [8, 8] };
 
   var CSS = '\
 .mm-top{display:flex;justify-content:center;gap:16px;margin:2px 0 10px;color:var(--cream2);font-size:.9rem;flex-wrap:wrap}.mm-top b{color:var(--amber);font-size:1.05rem}.mm-top .on{outline:2px solid var(--amber);border-radius:8px;padding:0 8px}\
 .mm-grid{display:grid;gap:8px;justify-content:center;align-content:start}\
 .mm-card{all:unset;box-sizing:border-box;cursor:pointer;position:relative;width:var(--cs);height:var(--cs);border-radius:12px;display:grid;place-items:center;font-size:calc(var(--cs)*.55);line-height:1;\
- background:linear-gradient(160deg,#6b4423,#3d2616);border:2px solid rgba(232,176,74,.45);box-shadow:0 4px 0 rgba(0,0,0,.35);transition:transform .18s}\
+ background:linear-gradient(160deg,#12403f,#3d2616);border:2px solid rgba(232,176,74,.45);box-shadow:0 4px 0 rgba(0,0,0,.35);transition:transform .18s}\
 .mm-card .mm-f{display:none}.mm-card:before{content:"";position:absolute;inset:18%;border-radius:50%;border:3px solid rgba(232,176,74,.35)}\
 .mm-card:hover:not(.up):not(.done){transform:translateY(-2px)}\
 .mm-card:focus-visible{outline:3px solid var(--focus);outline-offset:2px}\
@@ -36,8 +36,8 @@
 
   function mount(root, ctx) {
     injectCss();
-    var size = ctx.get('size', '6x4'), setK = ctx.get('set', 'bakes'), mode = ctx.get('mode', 'solo');
-    if (!SIZES[size]) size = '6x4'; if (!SETS[setK]) setK = 'bakes';
+    var size = ctx.get('size', '6x4'), setK = ctx.get('set', 'dragons'), mode = ctx.get('mode', 'solo');
+    if (!SIZES[size]) size = '6x4'; if (!SETS[setK]) setK = 'dragons';
     var cards, first, busy, moves, matched, turn, scores, t0, secs, gen = 0, timer = null, cols = 4;
     var top = mk('div', 'mm-top'); root.appendChild(top);
     var grid = mk('div', 'mm-grid'); grid.setAttribute('role', 'group'); grid.setAttribute('aria-label', 'Cards'); root.appendChild(grid);
@@ -127,8 +127,8 @@
 
   BakeryGames.register({
     id: 'memory-match', title: 'Memory Match', tag: 'Memory · untimed', blurb: 'Flip two cards and find every pair. Grids from 4×4 to 8×8, six picture sets, solo or two players.',
-    icon: '<svg viewBox="0 0 120 80" width="120" height="80" aria-hidden="true"><g stroke="#2b1a0b" stroke-width="1.5"><rect x="12" y="12" width="24" height="24" rx="5" fill="#6b4423"/><rect x="42" y="12" width="24" height="24" rx="5" fill="#f6e7c8"/><rect x="72" y="12" width="24" height="24" rx="5" fill="#6b4423"/><rect x="12" y="42" width="24" height="24" rx="5" fill="#f6e7c8"/><rect x="42" y="42" width="24" height="24" rx="5" fill="#6b4423"/><rect x="72" y="42" width="24" height="24" rx="5" fill="#f6e7c8"/></g><circle cx="54" cy="24" r="6" fill="#e8a33a"/><circle cx="24" cy="54" r="6" fill="#e8a33a"/><circle cx="84" cy="54" r="6" fill="#5f84a8"/></svg>',
-    help: '<p>Turn over two cards. If the pictures match, they stay face up. If not, they flip back, so remember where they were.</p><ul><li><b>Grid size:</b> 4×4 is quick, 8×8 is a real test. Phones turn the grid to fit.</li><li><b>Pictures:</b> Bakes, Animals, Sky, Sports, Wheels, or Mixed.</li><li><b>Two players:</b> pass the device. A match earns another turn.</li><li><b>Keyboard:</b> Tab or arrows to a card, Enter or Space to flip.</li></ul><p>Solo keeps your best move count for each grid size. There is no clock pressure, only a timer for fun.</p>',
+    icon: '<svg viewBox="0 0 120 80" width="120" height="80" aria-hidden="true"><g stroke="#06121a" stroke-width="1.5"><rect x="12" y="12" width="24" height="24" rx="5" fill="#12403f"/><rect x="42" y="12" width="24" height="24" rx="5" fill="#e8f7f3"/><rect x="72" y="12" width="24" height="24" rx="5" fill="#12403f"/><rect x="12" y="42" width="24" height="24" rx="5" fill="#e8f7f3"/><rect x="42" y="42" width="24" height="24" rx="5" fill="#12403f"/><rect x="72" y="42" width="24" height="24" rx="5" fill="#e8f7f3"/></g><circle cx="54" cy="24" r="6" fill="#ff8a3d"/><circle cx="24" cy="54" r="6" fill="#ff8a3d"/><circle cx="84" cy="54" r="6" fill="#5aa9d6"/></svg>',
+    help: '<p>Turn over two cards. If the pictures match, they stay face up. If not, they flip back, so remember where they were.</p><ul><li><b>Grid size:</b> 4×4 is quick, 8×8 is a real test. Phones turn the grid to fit.</li><li><b>Pictures:</b> Dragons, Animals, Sky, Sports, Wheels, or Mixed.</li><li><b>Two players:</b> pass the device. A match earns another turn.</li><li><b>Keyboard:</b> Tab or arrows to a card, Enter or Space to flip.</li></ul><p>Solo keeps your best move count for each grid size. There is no clock pressure, only a timer for fun.</p>',
     rules: { deal: deal, SIZES: SIZES },
     mount: mount
   });

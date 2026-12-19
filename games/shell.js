@@ -1,4 +1,4 @@
-/* Bakery Arcade shell: registry, modal, storage, sound, hub. No dependencies, no network. */
+/* Arcade shell: registry, modal, storage, sound, hub. No dependencies, no network. */
 (function () {
   'use strict';
   var games = {};
@@ -223,8 +223,8 @@
   function renderHub(el) {
     el.innerHTML = '';
     var hub = document.createElement('div'); hub.className = 'bg-hub';
-    hub.innerHTML = '<h1>Viridian&#39;s Arcade</h1><p class="lede">Twelve games for slow evenings. Nothing starts on its own, nothing is timed unless you choose it, and everything you do stays on this device.</p><div class="bg-grid"></div>' +
-      '<p class="bg-foot">Every game has a relaxed mode with unlimited undo and no way to lose. Sound is off until you turn it on. Keyboard works everywhere.</p>';
+    hub.innerHTML = '<h1>Viridian&#39;s Arcade</h1><p class="lede">Twelve games: dragons, ore, spirits and more. Nothing starts on its own, nothing is timed unless you choose it, and everything you do stays on this device.</p><div class="bg-grid"></div>' +
+      '<p class="bg-foot">Most games have a cozy mode with unlimited undo and no way to lose. Sound is off until you turn it on. Keyboard works everywhere.</p>';
     var grid = hub.querySelector('.bg-grid');
     order.forEach(function (id) {
       var d = games[id], b = document.createElement('button'); b.className = 'bg-card'; b.type = 'button';

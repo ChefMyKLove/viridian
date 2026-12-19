@@ -1,11 +1,11 @@
-/* Sprinkle Sort: a jar-sorting puzzle. Pour matching layers until every jar holds one spice. Original code. Every level is checked solvable. */
+/* Potion Sort: a bottle-sorting puzzle. Pour matching layers until every bottle holds one potion. Original code. Every level is checked solvable. */
 (function () {
   'use strict';
   var CAP = 4;
   var ING = [
-    { n: 'cinnamon', c: '#b4532a', g: 'circle' }, { n: 'turmeric', c: '#f0a830', g: 'tri' }, { n: 'blueberry', c: '#5f84a8', g: 'diamond' },
-    { n: 'matcha', c: '#86a35f', g: 'plus' }, { n: 'flour', c: '#efe3c8', g: 'ring', dark: true }, { n: 'cocoa', c: '#6b4226', g: 'star' },
-    { n: 'beet', c: '#8a4f7d', g: 'wave' }, { n: 'poppy seed', c: '#2f3b52', g: 'square' }, { n: 'rose', c: '#d98ba0', g: 'dots' }, { n: 'teal', c: '#3d8a85', g: 'chev' }
+    { n: 'fire', c: '#e0523a', g: 'circle' }, { n: 'lightning', c: '#ffc23d', g: 'tri' }, { n: 'water', c: '#5aa9d6', g: 'diamond' },
+    { n: 'poison', c: '#7bd96b', g: 'plus' }, { n: 'moonlight', c: '#d6efe8', g: 'ring', dark: true }, { n: 'earth', c: '#5b4636', g: 'star' },
+    { n: 'void', c: '#9b6bd6', g: 'wave' }, { n: 'shadow', c: '#2f3b52', g: 'square' }, { n: 'healing', c: '#d98ba0', g: 'dots' }, { n: 'spirit', c: '#3d8a85', g: 'chev' }
   ];
   var CSS = '\
 .ss-top{display:flex;justify-content:center;gap:12px;margin:2px 0 12px;color:var(--cream2);font-size:.9rem}.ss-top b{color:var(--amber);font-size:1.1rem}\
@@ -14,7 +14,7 @@
 .ss-jar{all:unset;box-sizing:border-box;cursor:pointer;position:relative;display:flex;flex-direction:column-reverse;gap:3px;padding:7px 5px 6px;width:100%;height:calc(var(--u)*4 + 9px + 22px);\
  border-radius:10px 10px 22px 22px;border:3px solid rgba(255,248,230,.38);background:linear-gradient(90deg,rgba(255,255,255,.12),rgba(255,255,255,.03) 40%,rgba(255,255,255,.1));\
  box-shadow:inset 0 -6px 12px rgba(0,0,0,.25),0 8px 0 -2px rgba(0,0,0,.35);transition:transform .16s ease}\
-.ss-jar:before{content:"";position:absolute;left:10%;right:10%;top:-13px;height:12px;border-radius:5px 5px 2px 2px;background:linear-gradient(180deg,#c28b4e,#8a5a2b);border:1px solid #5a3818}\
+.ss-jar:before{content:"";position:absolute;left:10%;right:10%;top:-13px;height:12px;border-radius:5px 5px 2px 2px;background:linear-gradient(180deg,#c28b4e,#0f5c55);border:1px solid #5a3818}\
 .ss-jar:focus-visible{outline:3px solid var(--focus);outline-offset:4px}\
 .ss-jar.sel{transform:translateY(-16px)}\
 .ss-jar.solved{border-color:rgba(134,163,95,.9);box-shadow:inset 0 -6px 12px rgba(0,0,0,.25),0 0 14px rgba(134,163,95,.6),0 8px 0 -2px rgba(0,0,0,.35)}\
@@ -85,19 +85,19 @@
     injectCss();
     var level = ctx.get('level', 1), jars, orig, history, sel = -1, busy = false, extra = 0, moves = 0, done = false;
     var top = mk('div', 'ss-top'); root.appendChild(top);
-    var shelf = mk('div', 'ss-shelf'); shelf.setAttribute('role', 'group'); shelf.setAttribute('aria-label', 'Spice jars'); root.appendChild(shelf);
+    var shelf = mk('div', 'ss-shelf'); shelf.setAttribute('role', 'group'); shelf.setAttribute('aria-label', 'Potion bottles'); root.appendChild(shelf);
     ctx.grow();
-    var bHint = ctx.button('Hint', hint), bUndo = ctx.button('Undo', undo), bRe = ctx.button('Restart', restart), bJar = ctx.button('+ Jar', addJar);
+    var bHint = ctx.button('Hint', hint), bUndo = ctx.button('Undo', undo), bRe = ctx.button('Restart', restart), bJar = ctx.button('+ Bottle', addJar);
 
     function nColors() { return Math.min(10, 3 + Math.floor((level - 1) / 2)); }
     function newGame(keep) {
       Array.prototype.forEach.call(root.querySelectorAll('.bg-end'), function (e) { e.remove(); });
       if (!keep) { orig = gen(nColors()) || gen(3); } jars = orig.map(function (x) { return x.slice(); });
       history = []; sel = -1; busy = false; extra = 0; moves = 0; done = false; render(null);
-      ctx.say('Level ' + level + '. ' + nColors() + ' spices, ' + jars.length + ' jars.');
+      ctx.say('Level ' + level + '. ' + nColors() + ' potions, ' + jars.length + ' bottles.');
     }
     function restart() { if (!busy) newGame(true); }
-    function describe(j, i) { return 'Jar ' + (i + 1) + ': ' + (j.length ? j.slice().reverse().map(function (u) { return ING[u].n; }).join(', ') + ' from the top' : 'empty') + (solved([j]) && j.length ? ', complete' : ''); }
+    function describe(j, i) { return 'Bottle ' + (i + 1) + ': ' + (j.length ? j.slice().reverse().map(function (u) { return ING[u].n; }).join(', ') + ' from the top' : 'empty') + (solved([j]) && j.length ? ', complete' : ''); }
     function render(newIn) {
       var uh = 30, avail = ctx.inner().w - 16, per = Math.max(2, Math.floor((avail + 10) / 70)), rows = Math.ceil(jars.length / per), cols = Math.ceil(jars.length / rows);
       shelf.style.gridTemplateColumns = 'repeat(' + cols + ',' + Math.min(72, Math.floor((avail - (cols - 1) * 10) / cols)) + 'px)';
@@ -112,18 +112,18 @@
     }
     function tap(i) {
       if (busy || done) return;
-      if (sel < 0) { if (!jars[i].length) { nope(i); return; } sel = i; ctx.sfx('tap'); render(null); focusJar(i); ctx.say(describe(jars[i], i) + ', selected. Choose a jar to pour into.'); return; }
+      if (sel < 0) { if (!jars[i].length) { nope(i); return; } sel = i; ctx.sfx('tap'); render(null); focusJar(i); ctx.say(describe(jars[i], i) + ', selected. Choose a bottle to pour into.'); return; }
       if (sel === i) { sel = -1; render(null); focusJar(i); ctx.say('Put back'); return; }
       var n = canPour(jars, sel, i);
       if (!n) { var f = sel; sel = -1; render(null); nope(i); ctx.sfx('bad'); ctx.say('Can’t pour there'); focusJar(i); return; }
       history.push(JSON.stringify(jars)); var from = sel; applyPour(jars, from, i); sel = -1; moves++; ctx.sfx('pour');
-      render({ jar: i, n: n }); focusJar(i); ctx.say('Poured ' + n + ' into jar ' + (i + 1) + '. ' + describe(jars[i], i));
+      render({ jar: i, n: n }); focusJar(i); ctx.say('Poured ' + n + ' into bottle ' + (i + 1) + '. ' + describe(jars[i], i));
       if (solved(jars)) win();
     }
     function focusJar(i) { var b = shelf.children[i]; if (b && document.activeElement && root.contains(document.activeElement)) b.focus({ preventScroll: true }); }
     function nope(i) { var b = shelf.children[i]; if (b) { b.classList.remove('nope'); void b.offsetWidth; b.classList.add('nope'); } }
     function undo() { if (!history.length || busy) return; jars = JSON.parse(history.pop()); sel = -1; moves = Math.max(0, moves - 1); done = false; render(null); ctx.say('Undid last pour'); }
-    function addJar() { if (extra >= 2 || done) return; jars.push([]); extra++; render(null); ctx.say('Added an empty jar'); }
+    function addJar() { if (extra >= 2 || done) return; jars.push([]); extra++; render(null); ctx.say('Added an empty bottle'); }
     var hc = null;
     function nextHint() {
       var cur = JSON.stringify(jars);
@@ -135,14 +135,14 @@
     }
     function hint() {
       if (done) return; var mv = nextHint();
-      if (!mv) { ctx.toast('No hint found from here. Try Undo or + Jar.'); ctx.say('No hint found'); return; }
+      if (!mv) { ctx.toast('No hint found from here. Try Undo or + Bottle.'); ctx.say('No hint found'); return; }
       var a = mv[0], b = mv[1]; [a, b].forEach(function (i) { var e = shelf.children[i]; e.classList.remove('hint'); void e.offsetWidth; e.classList.add('hint'); setTimeout(function () { e.classList.remove('hint'); }, 2300); });
-      ctx.say('Try pouring jar ' + (a + 1) + ' into jar ' + (b + 1));
+      ctx.say('Try pouring bottle ' + (a + 1) + ' into bottle ' + (b + 1));
     }
     function win() {
       done = true; ctx.sfx('win'); var best = ctx.get('bestMoves:' + level, 0); if (!best || moves < best) ctx.set('bestMoves:' + level, moves);
       level++; ctx.set('level', level); render(null); ctx.say('Level cleared in ' + moves + ' moves');
-      ctx.endCard({ title: 'Every jar sorted', text: moves + ' pours. Next up: ' + nColors() + ' spices.', buttons: [{ label: 'Next level', primary: true, fn: function () { newGame(false); } }, { label: 'Replay this one', fn: function () { level--; ctx.set('level', level); newGame(true); } }] });
+      ctx.endCard({ title: 'Every bottle sorted', text: moves + ' pours. Next up: ' + nColors() + ' potions.', buttons: [{ label: 'Next level', primary: true, fn: function () { newGame(false); } }, { label: 'Replay this one', fn: function () { level--; ctx.set('level', level); newGame(true); } }] });
     }
     // arrow-key movement between jars
     shelf.addEventListener('keydown', function (e) {
@@ -156,9 +156,9 @@
   }
 
   BakeryGames.register({
-    id: 'sprinkle-sort', title: 'Sprinkle Sort', tag: 'Puzzle · untimed', blurb: 'Pour spice layers between jars until each jar holds just one. No clock, unlimited undo, every level solvable.',
-    icon: '<svg viewBox="0 0 120 80" width="120" height="80" aria-hidden="true"><g stroke="rgba(255,248,230,.5)" stroke-width="2.500" fill="rgba(255,255,255,.06)"><rect x="12" y="14" width="26" height="58" rx="6"/><rect x="47" y="14" width="26" height="58" rx="6"/><rect x="82" y="14" width="26" height="58" rx="6"/></g><g><rect x="15" y="60" width="20" height="9" rx="3" fill="#f0a830"/><rect x="15" y="50" width="20" height="9" rx="3" fill="#f0a830"/><rect x="15" y="40" width="20" height="9" rx="3" fill="#5f84a8"/><rect x="50" y="60" width="20" height="9" rx="3" fill="#5f84a8"/><rect x="50" y="50" width="20" height="9" rx="3" fill="#86a35f"/><rect x="85" y="60" width="20" height="9" rx="3" fill="#b4532a"/><rect x="85" y="50" width="20" height="9" rx="3" fill="#b4532a"/><rect x="85" y="40" width="20" height="9" rx="3" fill="#b4532a"/></g></svg>',
-    help: '<p>Tap a jar to lift it, then tap another jar to pour its top layer in. You can pour onto the same spice, or into an empty jar, and only as far as there is room.</p><ul><li>Goal: every jar holds one spice, filled to the top.</li><li>Each spice has its own mark as well as its colour.</li><li><b>Hint</b> shows a pour that leads to a solution. <b>Undo</b> is unlimited. <b>+ Jar</b> adds an empty jar, up to two per level.</li><li><b>Keyboard:</b> Tab or arrows between jars, Enter or Space to lift and pour, H hint, U undo.</li></ul><p>No clock. Every level is checked to be solvable before you see it.</p>',
+    id: 'sprinkle-sort', title: 'Potion Sort', tag: 'Puzzle · untimed', blurb: 'Pour potion layers between bottles until each bottle holds just one. No clock, unlimited undo, every level solvable.',
+    icon: '<svg viewBox="0 0 120 80" width="120" height="80" aria-hidden="true"><g stroke="rgba(255,248,230,.5)" stroke-width="2.500" fill="rgba(255,255,255,.06)"><rect x="12" y="14" width="26" height="58" rx="6"/><rect x="47" y="14" width="26" height="58" rx="6"/><rect x="82" y="14" width="26" height="58" rx="6"/></g><g><rect x="15" y="60" width="20" height="9" rx="3" fill="#ffc23d"/><rect x="15" y="50" width="20" height="9" rx="3" fill="#ffc23d"/><rect x="15" y="40" width="20" height="9" rx="3" fill="#5aa9d6"/><rect x="50" y="60" width="20" height="9" rx="3" fill="#5aa9d6"/><rect x="50" y="50" width="20" height="9" rx="3" fill="#7bd96b"/><rect x="85" y="60" width="20" height="9" rx="3" fill="#e0523a"/><rect x="85" y="50" width="20" height="9" rx="3" fill="#e0523a"/><rect x="85" y="40" width="20" height="9" rx="3" fill="#e0523a"/></g></svg>',
+    help: '<p>Tap a bottle to lift it, then tap another bottle to pour its top layer in. You can pour onto the same potion, or into an empty bottle, and only as far as there is room.</p><ul><li>Goal: every bottle holds one potion, filled to the top.</li><li>Each potion has its own mark as well as its colour.</li><li><b>Hint</b> shows a pour that leads to a solution. <b>Undo</b> is unlimited. <b>+ Bottle</b> adds an empty bottle, up to two per level.</li><li><b>Keyboard:</b> Tab or arrows between bottles, Enter or Space to lift and pour, H hint, U undo.</li></ul><p>No clock. Every level is checked to be solvable before you see it.</p>',
     mount: mount
   });
 })();

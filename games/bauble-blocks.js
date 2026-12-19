@@ -3,7 +3,7 @@
 (function () {
   'use strict';
   var N = 10, TRAY = 4;
-  var COLORS = ['#e8a33a', '#b8522c', '#5b7fa6', '#7d9a52', '#d9c391'];
+  var COLORS = ['#ff8a3d', '#b8522c', '#5b7fa6', '#7d9a52', '#b7dcd5'];
   // rows of cells separated by "|"; '#' is filled
   var SHAPES = ['#', '##', '#|#', '###', '#|#|#', '####', '#|#|#|#', '#####', '#|#|#|#|#',
     '##|##', '###|###|###', '#.|##', '.#|##', '##|#.', '##|.#', '#..|###', '..#|###', '###|#..', '###|..#',
@@ -17,7 +17,7 @@
   var CSS = '\
 .bb-wrap{display:flex;flex-direction:column;align-items:center;gap:14px;user-select:none;-webkit-user-select:none}\
 .bb-board{position:relative;display:grid;grid-template-columns:repeat(10,var(--cs));grid-auto-rows:var(--cs);padding:6px;border-radius:14px;\
- background:linear-gradient(180deg,#3a2415,#22130a);border:2px solid #6b4423;box-shadow:inset 0 0 40px rgba(0,0,0,.55),0 6px 20px rgba(0,0,0,.5);outline:none;touch-action:manipulation}\
+ background:linear-gradient(180deg,#3a2415,#22130a);border:2px solid #12403f;box-shadow:inset 0 0 40px rgba(0,0,0,.55),0 6px 20px rgba(0,0,0,.5);outline:none;touch-action:manipulation}\
 .bb-board:focus-visible{outline:3px solid #ffd37a;outline-offset:2px}\
 .bb-cell{box-sizing:border-box;margin:1px;border-radius:6px;background:rgba(246,231,200,.06);cursor:pointer}\
 .bb-cell.f,.bb-cell.ghost,.bb-sq{background:radial-gradient(circle at 35% 28%,rgba(255,255,255,.65),transparent 45%),var(--c);box-shadow:inset 0 -3px 6px rgba(0,0,0,.35)}\
@@ -250,8 +250,8 @@
   }
 
   BakeryGames.register({
-    id: 'bauble-blocks', title: 'Bauble Blocks', tag: 'Puzzle · untimed', blurb: 'Fit four pieces at a time and fill rows and columns to clear them.',
-    icon: '<svg viewBox="0 0 120 80" width="120" height="80" aria-hidden="true"><g stroke="#2b1a0b" stroke-width="1"><path fill="#e8a33a" d="M20 20h18v18H20zM20 38h18v18H20zM38 38h18v18H38z"/><path fill="#5b7fa6" d="M62 20h18v18H62zM80 20h18v18H80z"/><path fill="#7d9a52" d="M62 38h18v18H62zM80 38h18v18H80z"/></g></svg>',
+    id: 'bauble-blocks', title: 'Block Fit', tag: 'Puzzle · untimed', blurb: 'Fit four pieces at a time and fill rows and columns to clear them.',
+    icon: '<svg viewBox="0 0 120 80" width="120" height="80" aria-hidden="true"><g stroke="#06121a" stroke-width="1"><path fill="#ff8a3d" d="M20 20h18v18H20zM20 38h18v18H20zM38 38h18v18H38z"/><path fill="#5b7fa6" d="M62 20h18v18H62zM80 20h18v18H80z"/><path fill="#7d9a52" d="M62 38h18v18H62zM80 38h18v18H80z"/></g></svg>',
     help: '<p>Place the four pieces anywhere they fit. Fill a whole row or column to clear it. When all four are placed, you get four more.</p><ul><li><b>Drag</b> a piece onto the board, or <b>tap</b> a piece and then tap a square.</li><li>Clearing two or more lines at once scores much more.</li><li><b>Turn a piece:</b> pick it, then press <b>Rotate</b>, or right-click it.</li><li><b>Keyboard:</b> 1, 2, 3, 4 pick a piece, R rotates, arrows move, Enter places, U undo.</li></ul><p>There is no clock, and undo is there whenever you want it.</p>',
     rules: { fits: fits, anyFit: anyFit, rotate: rotate, anyTurnFits: anyTurnFits, fullLines: fullLines, shapes: SHAPES },
     mount: mount

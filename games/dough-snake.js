@@ -1,4 +1,4 @@
-/* Dough Snake: the classic snake game, with a rope of dough that eats bakes. Walls or wrap-around, three speeds. Original code.
+/* Dragon Snake: the classic snake game, with a dragon that eats gems. Walls or wrap-around, three speeds. Original code.
    Keyboard: arrows or WASD steer, Space pauses. Touch: swipe on the board, or use the arrow buttons. */
 (function () {
   'use strict';
@@ -10,11 +10,11 @@
   var CSS = '\
 .sn-top{display:flex;justify-content:center;gap:16px;margin:2px 0 8px;color:var(--cream2);font-size:.9rem;flex-wrap:wrap}.sn-top b{color:var(--amber);font-size:1.05rem}\
 .sn-wrap{display:flex;flex-direction:column;align-items:center;gap:10px}\
-.sn-cv{display:block;border-radius:14px;touch-action:none;outline:none;box-shadow:0 6px 20px rgba(0,0,0,.5);border:2px solid #6b4423}\
+.sn-cv{display:block;border-radius:14px;touch-action:none;outline:none;box-shadow:0 6px 20px rgba(0,0,0,.5);border:2px solid #12403f}\
 .sn-cv:focus-visible{outline:3px solid var(--focus);outline-offset:2px}\
 .sn-pad{display:grid;grid-template-columns:repeat(3,56px);grid-template-rows:repeat(2,56px);gap:6px}\
 .sn-pad button{font:inherit;font-size:1.3rem;color:var(--cream);background:rgba(246,231,200,.1);border:1px solid rgba(232,176,74,.4);border-radius:12px;cursor:pointer;touch-action:manipulation}\
-.sn-pad button:focus-visible{outline:3px solid var(--focus);outline-offset:2px}.sn-pad button:active{background:var(--amber);color:#2b1a0b}\
+.sn-pad button:focus-visible{outline:3px solid var(--focus);outline-offset:2px}.sn-pad button:active{background:var(--amber);color:#06121a}\
 .sn-pad .u{grid-column:2;grid-row:1}.sn-pad .l{grid-column:1;grid-row:2}.sn-pad .d{grid-column:2;grid-row:2}.sn-pad .r{grid-column:3;grid-row:2}\
 @media (pointer:fine){.sn-pad{display:none}}';
   function injectCss() { if (document.getElementById('sn-css')) return; var s = document.createElement('style'); s.id = 'sn-css'; s.textContent = CSS; document.head.appendChild(s); }
@@ -110,14 +110,14 @@
       var px = cell * N; g.setTransform(dpr, 0, 0, dpr, 0, 0);
       g.fillStyle = '#3a2a1a'; g.fillRect(0, 0, px, px);
       for (var x = 0; x < N; x++) for (var y = 0; y < N; y++) { g.fillStyle = (x + y) % 2 ? '#43301d' : '#3a2a1a'; g.fillRect(x * cell, y * cell, cell, cell); }
-      if (!wrapMode) { g.strokeStyle = '#c4623a'; g.lineWidth = 4; g.strokeRect(2, 2, px - 4, px - 4); }
+      if (!wrapMode) { g.strokeStyle = '#e0523a'; g.lineWidth = 4; g.strokeRect(2, 2, px - 4, px - 4); }
       if (food) { g.font = Math.floor(cell * .85) + 'px serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#fff'; g.fillText(foodSym, food[0] * cell + cell / 2, food[1] * cell + cell / 2 + 1); }
       if (!body) return;
       for (var i = body.length - 1; i >= 0; i--) {
-        var s = body[i], k = i === 0 ? '#f2c76b' : i % 2 ? '#e0a950' : '#d79a4f';
+        var s = body[i], k = i === 0 ? '#9ff3ff' : i % 2 ? '#58d6a9' : '#2fb98a';
         g.fillStyle = k; g.beginPath(); g.roundRect ? g.roundRect(s[0] * cell + 1, s[1] * cell + 1, cell - 2, cell - 2, cell * .3) : g.rect(s[0] * cell + 1, s[1] * cell + 1, cell - 2, cell - 2); g.fill();
       }
-      var hd = body[0]; g.fillStyle = '#2a1a0f';
+      var hd = body[0]; g.fillStyle = '#06121a';
       var ex = dir[0] === 0 ? [-.2, .2] : [0, 0], ey = dir[1] === 0 ? [-.2, .2] : [0, 0];
       for (var e = 0; e < 2; e++) { g.beginPath(); g.arc((hd[0] + .5 + dir[0] * .15 + ex[e]) * cell, (hd[1] + .5 + dir[1] * .15 + ey[e]) * cell, cell * .08 + 1, 0, 6.2832); g.fill(); }
       if (paused || (!started && !over)) { g.fillStyle = 'rgba(15,8,3,.55)'; g.fillRect(0, px / 2 - 24, px, 48); g.fillStyle = '#ffd37a'; g.font = 'bold 18px system-ui,sans-serif'; g.textAlign = 'center'; g.fillText(paused ? 'Paused' : 'Press an arrow or swipe', px / 2, px / 2); }
@@ -144,9 +144,9 @@
   }
 
   BakeryGames.register({
-    id: 'dough-snake', title: 'Dough Snake', tag: 'Arcade · classic', blurb: 'A rope of dough eats bakes and grows. Walls or wrap-around, slow to fast.',
-    icon: '<svg viewBox="0 0 120 80" width="120" height="80" aria-hidden="true"><g stroke="#7a4b22" stroke-width="2"><rect x="14" y="48" width="18" height="18" rx="6" fill="#d79a4f"/><rect x="32" y="48" width="18" height="18" rx="6" fill="#e0a950"/><rect x="50" y="48" width="18" height="18" rx="6" fill="#d79a4f"/><rect x="50" y="30" width="18" height="18" rx="6" fill="#e0a950"/><rect x="50" y="12" width="18" height="18" rx="6" fill="#d79a4f"/><rect x="68" y="12" width="18" height="18" rx="6" fill="#f2c76b"/></g><circle cx="80" cy="18" r="2" fill="#2a1a0f"/><circle cx="102" cy="58" r="9" fill="#c4623a" stroke="#6b2f14" stroke-width="2"/></svg>',
-    help: '<p>Steer the dough to the bakes. Each one makes you longer. Do not run into yourself.</p><ul><li><b>Keyboard:</b> arrows or W A S D steer, Space pauses.</li><li><b>Touch:</b> swipe on the board, or use the arrow buttons.</li><li><b>Walls:</b> the red border ends the game. <b>Wrap:</b> go off one edge and come back on the other, a gentler way to play.</li><li><b>Speed:</b> Slow, Medium or Fast. Best scores are kept for each combination.</li></ul><p>You can queue two turns at once, so quick corners are fine. The game waits for your first move.</p>',
+    id: 'dough-snake', title: 'Dragon Snake', tag: 'Arcade · classic', blurb: 'A dragon eats gems and grows. Walls or wrap-around, slow to fast.',
+    icon: '<svg viewBox="0 0 120 80" width="120" height="80" aria-hidden="true"><g stroke="#0d4a45" stroke-width="2"><rect x="14" y="48" width="18" height="18" rx="6" fill="#2fb98a"/><rect x="32" y="48" width="18" height="18" rx="6" fill="#58d6a9"/><rect x="50" y="48" width="18" height="18" rx="6" fill="#2fb98a"/><rect x="50" y="30" width="18" height="18" rx="6" fill="#58d6a9"/><rect x="50" y="12" width="18" height="18" rx="6" fill="#2fb98a"/><rect x="68" y="12" width="18" height="18" rx="6" fill="#9ff3ff"/></g><circle cx="80" cy="18" r="2" fill="#06121a"/><circle cx="102" cy="58" r="9" fill="#e0523a" stroke="#6b2f14" stroke-width="2"/></svg>',
+    help: '<p>Steer the dragon to the gems. Each one makes you longer. Do not run into yourself.</p><ul><li><b>Keyboard:</b> arrows or W A S D steer, Space pauses.</li><li><b>Touch:</b> swipe on the board, or use the arrow buttons.</li><li><b>Walls:</b> the red border ends the game. <b>Wrap:</b> go off one edge and come back on the other, a gentler way to play.</li><li><b>Speed:</b> Slow, Medium or Fast. Best scores are kept for each combination.</li></ul><p>You can queue two turns at once, so quick corners are fine. The game waits for your first move.</p>',
     rules: { tick: tick, nextHead: nextHead, placeFood: placeFood, N: N },
     mount: mount
   });

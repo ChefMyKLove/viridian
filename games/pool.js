@@ -11,7 +11,7 @@
   var CSS = '\
 .pl-top{display:flex;justify-content:center;gap:14px;margin:2px 0 8px;color:var(--cream2);font-size:.9rem;flex-wrap:wrap}.pl-top b{color:var(--amber)}.pl-top .on{outline:2px solid var(--amber);border-radius:8px;padding:0 8px}\
 .pl-wrap{display:flex;justify-content:center}\
-.pl-cv{display:block;border-radius:14px;touch-action:none;outline:none;box-shadow:0 6px 20px rgba(0,0,0,.5);border:2px solid #6b4423;cursor:crosshair}\
+.pl-cv{display:block;border-radius:14px;touch-action:none;outline:none;box-shadow:0 6px 20px rgba(0,0,0,.5);border:2px solid #12403f;cursor:crosshair}\
 .pl-cv:focus-visible{outline:3px solid var(--focus);outline-offset:2px}\
 .pl-pw{display:inline-flex;align-items:center;gap:6px}.pl-pw input{width:110px;accent-color:#f2a93b;min-height:44px}';
   function injectCss() { if (document.getElementById('pl-css')) return; var s = document.createElement('style'); s.id = 'pl-css'; s.textContent = CSS; document.head.appendChild(s); }
@@ -203,7 +203,7 @@
     }
     function draw() {
       g.setTransform(dpr * scale, 0, 0, dpr * scale, 0, 0);
-      g.fillStyle = '#5a3a20'; g.fillRect(0, 0, W, H); g.fillStyle = '#7a5230'; g.fillRect(6, 6, W - 12, H - 12);
+      g.fillStyle = '#14504f'; g.fillRect(0, 0, W, H); g.fillStyle = '#7a5230'; g.fillRect(6, 6, W - 12, H - 12);
       g.fillStyle = '#1f6b3a'; g.fillRect(L, T, RT - L, B - T); g.fillStyle = 'rgba(255,255,255,.04)'; for (var y = T; y < B; y += 36) g.fillRect(L, y, RT - L, 18);
       g.fillStyle = 'rgba(255,255,255,.18)'; g.beginPath(); g.arc(200, 250, 2.5, 0, 6.2832); g.fill(); g.fillRect(L, 570 - .5, RT - L, 0);
       PCK.forEach(function (p) { g.fillStyle = '#0a0705'; g.beginPath(); g.arc(p[0], p[1], p[2] - 4, 0, 6.2832); g.fill(); });

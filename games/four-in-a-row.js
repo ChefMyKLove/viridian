@@ -5,7 +5,7 @@
   var COLS = 7, ROWS = 6;
   var CSS = '\
 .c4-wrap{display:flex;flex-direction:column;align-items:center;gap:10px;user-select:none;-webkit-user-select:none}\
-.c4-board{display:grid;grid-template-columns:repeat(7,var(--cs));gap:0;padding:8px;border-radius:16px;background:linear-gradient(180deg,#5a3a20,#3a2413);\
+.c4-board{display:grid;grid-template-columns:repeat(7,var(--cs));gap:0;padding:8px;border-radius:16px;background:linear-gradient(180deg,#14504f,#3a2413);\
  border:2px solid #7a5230;box-shadow:inset 0 0 30px rgba(0,0,0,.5),0 8px 22px rgba(0,0,0,.5)}\
 .c4-col{all:unset;box-sizing:border-box;display:flex;flex-direction:column;cursor:pointer;border-radius:10px;touch-action:manipulation}\
 .c4-col:hover:not(:disabled) .c4-cell.e{background:rgba(246,231,200,.14)}\
@@ -13,8 +13,8 @@
 .c4-col[aria-disabled=true]{cursor:default}\
 .c4-cell{box-sizing:border-box;width:var(--cs);height:var(--cs);padding:calc(var(--cs)*.07);display:grid;place-items:center}\
 .c4-cell>i{display:block;width:100%;height:100%;border-radius:50%;background:rgba(10,5,2,.55);box-shadow:inset 0 3px 6px rgba(0,0,0,.6)}\
-.c4-cell.a>i{background:radial-gradient(circle at 35% 30%,#ffd37a,#e8a33a 55%,#b9741a);box-shadow:inset 0 -3px 6px rgba(0,0,0,.3),0 1px 2px rgba(0,0,0,.5)}\
-.c4-cell.s>i{background:radial-gradient(circle at 35% 30%,#a7c0dc,#5f84a8 55%,#3d5c7e);box-shadow:inset 0 -3px 6px rgba(0,0,0,.3),0 1px 2px rgba(0,0,0,.5);position:relative}\
+.c4-cell.a>i{background:radial-gradient(circle at 35% 30%,#ffd37a,#ff8a3d 55%,#b9741a);box-shadow:inset 0 -3px 6px rgba(0,0,0,.3),0 1px 2px rgba(0,0,0,.5)}\
+.c4-cell.s>i{background:radial-gradient(circle at 35% 30%,#a7c0dc,#5aa9d6 55%,#3d5c7e);box-shadow:inset 0 -3px 6px rgba(0,0,0,.3),0 1px 2px rgba(0,0,0,.5);position:relative}\
 .c4-cell.s>i:after{content:"";position:absolute;inset:26%;border-radius:50%;border:3px solid rgba(20,30,45,.55)}\
 .c4-cell.a>i:after{content:"";position:absolute;inset:38%;border-radius:50%;background:rgba(120,70,10,.35)}\
 .c4-cell.a>i{position:relative}\
@@ -106,7 +106,7 @@
     var wrap = mk('div', 'c4-wrap'), board = mk('div', 'c4-board'), key = mk('div', 'c4-key');
     board.setAttribute('role', 'group');
     board.setAttribute('aria-label', 'Four in a Row board, 7 columns by 6 rows. Left and right move between columns, Enter drops a disc, 1 to 7 drop in that column, U undo.');
-    key.innerHTML = '<span><i style="background:#e8a33a"></i>Amber</span><span><i style="background:#5f84a8;box-shadow:inset 0 0 0 4px #5f84a8,inset 0 0 0 7px #1c2a3b"></i>Blue, with a ring</span>';
+    key.innerHTML = '<span><i style="background:#ff8a3d"></i>Amber</span><span><i style="background:#5aa9d6;box-shadow:inset 0 0 0 4px #5aa9d6,inset 0 0 0 7px #1c2a3b"></i>Blue, with a ring</span>';
     wrap.appendChild(board); wrap.appendChild(key); root.appendChild(wrap);
 
     var colEls = [], cellEls = [];
@@ -214,7 +214,7 @@
 
   BakeryGames.register({
     id: 'four-in-a-row', title: 'Four in a Row', tag: 'Two players · or the computer', blurb: 'Drop discs and line up four before the other side does.',
-    icon: '<svg viewBox="0 0 120 80" width="120" height="80" aria-hidden="true"><rect x="14" y="8" width="92" height="64" rx="8" fill="#5a3a20" stroke="#2b1a0b"/><g stroke="#2b1a0b" stroke-width="1"><circle cx="34" cy="26" r="9" fill="#1a0f08"/><circle cx="60" cy="26" r="9" fill="#1a0f08"/><circle cx="86" cy="26" r="9" fill="#1a0f08"/><circle cx="34" cy="54" r="9" fill="#e8a33a"/><circle cx="60" cy="54" r="9" fill="#5f84a8"/><circle cx="86" cy="54" r="9" fill="#e8a33a"/></g></svg>',
+    icon: '<svg viewBox="0 0 120 80" width="120" height="80" aria-hidden="true"><rect x="14" y="8" width="92" height="64" rx="8" fill="#14504f" stroke="#06121a"/><g stroke="#06121a" stroke-width="1"><circle cx="34" cy="26" r="9" fill="#1a0f08"/><circle cx="60" cy="26" r="9" fill="#1a0f08"/><circle cx="86" cy="26" r="9" fill="#1a0f08"/><circle cx="34" cy="54" r="9" fill="#ff8a3d"/><circle cx="60" cy="54" r="9" fill="#5aa9d6"/><circle cx="86" cy="54" r="9" fill="#ff8a3d"/></g></svg>',
     help: '<p>Take turns dropping a disc into a column. It falls to the lowest free spot. The first side to get four in a row, across, down or on a diagonal, wins.</p><ul><li><b>Play:</b> tap or click a column, or press 1 to 7. Left and right move between columns and Enter drops.</li><li><b>Computer:</b> Relaxed makes the odd mistake. Sharp looks several moves ahead.</li><li><b>Two players:</b> pass the device back and forth.</li><li>Amber discs are plain and blue ones have a ring, so you never need the colours to tell them apart.</li></ul><p>There is no clock. Undo takes back a move whenever you want it, and a draw is a draw, not a loss.</p>',
     rules: { newGrid: newGrid, dropRow: dropRow, drop: drop, winner: winner, isFull: isFull, pickMove: pickMove, COLS: COLS, ROWS: ROWS },
     mount: mount

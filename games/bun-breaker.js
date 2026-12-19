@@ -3,7 +3,7 @@
 (function () {
   'use strict';
   var W = 400, H = 600, COLS = 10, BW = 36, BH = 18, BX = 20, BY = 70, PH = 12, BALL = 7, PY = 560;
-  var ROWC = ['#c4623a', '#e8a33a', '#d9c391', '#86a35f', '#5f84a8', '#8a4f7d'];
+  var ROWC = ['#e0523a', '#ff8a3d', '#b7dcd5', '#7bd96b', '#5aa9d6', '#9b6bd6'];
   // '.' empty, digits are the colour row, 'T' needs two hits
   var LEVELS = [
     ['1111111111', '2222222222', '3333333333', '4444444444'],
@@ -17,7 +17,7 @@
   var CSS = '\
 .bb-top{display:flex;justify-content:center;gap:16px;margin:2px 0 8px;color:var(--cream2);font-size:.9rem;flex-wrap:wrap}.bb-top b{color:var(--amber);font-size:1.05rem}\
 .bb-wrap{display:flex;justify-content:center}\
-.bb-cv{display:block;border-radius:14px;touch-action:none;outline:none;box-shadow:0 6px 20px rgba(0,0,0,.5);border:2px solid #6b4423;cursor:none}\
+.bb-cv{display:block;border-radius:14px;touch-action:none;outline:none;box-shadow:0 6px 20px rgba(0,0,0,.5);border:2px solid #12403f;cursor:none}\
 .bb-cv:focus-visible{outline:3px solid var(--focus);outline-offset:2px}';
   function injectCss() { if (document.getElementById('bb-css')) return; var s = document.createElement('style'); s.id = 'bb-css'; s.textContent = CSS; document.head.appendChild(s); }
   function mk(t, c) { var e = document.createElement(t); if (c) e.className = c; return e; }
@@ -132,11 +132,11 @@
 
     function draw() {
       g.setTransform(dpr * scale, 0, 0, dpr * scale, 0, 0);
-      var bg = g.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, '#2a1a0f'); bg.addColorStop(1, '#170d06'); g.fillStyle = bg; g.fillRect(0, 0, W, H);
-      g.fillStyle = '#6b4423'; g.fillRect(0, 0, W, 3); g.fillRect(0, 0, 3, H); g.fillRect(W - 3, 0, 3, H);
+      var bg = g.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, '#06121a'); bg.addColorStop(1, '#170d06'); g.fillStyle = bg; g.fillRect(0, 0, W, H);
+      g.fillStyle = '#12403f'; g.fillRect(0, 0, W, 3); g.fillRect(0, 0, 3, H); g.fillRect(W - 3, 0, 3, H);
       bricks.forEach(function (r) { g.fillStyle = r.col; g.fillRect(r.x + 1, r.y + 1, BW - 2, BH - 2); g.fillStyle = 'rgba(255,255,255,.22)'; g.fillRect(r.x + 1, r.y + 1, BW - 2, 4); g.fillStyle = 'rgba(0,0,0,.22)'; g.fillRect(r.x + 1, r.y + BH - 5, BW - 2, 4); });
-      drops.forEach(function (p) { g.fillStyle = p.k === '+' ? '#c4623a' : p.k === 'W' ? '#5f84a8' : p.k === 'M' ? '#86a35f' : '#8a4f7d'; g.beginPath(); g.arc(p.x, p.y, 11, 0, 6.2832); g.fill(); g.fillStyle = '#fff'; g.font = 'bold 13px system-ui,sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(p.k, p.x, p.y + 1); });
-      g.fillStyle = '#f2c76b'; g.beginPath(); g.roundRect ? g.roundRect(px - pw / 2, PY - PH / 2, pw, PH, 6) : g.rect(px - pw / 2, PY - PH / 2, pw, PH); g.fill();
+      drops.forEach(function (p) { g.fillStyle = p.k === '+' ? '#e0523a' : p.k === 'W' ? '#5aa9d6' : p.k === 'M' ? '#7bd96b' : '#9b6bd6'; g.beginPath(); g.arc(p.x, p.y, 11, 0, 6.2832); g.fill(); g.fillStyle = '#fff'; g.font = 'bold 13px system-ui,sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(p.k, p.x, p.y + 1); });
+      g.fillStyle = '#9ff3ff'; g.beginPath(); g.roundRect ? g.roundRect(px - pw / 2, PY - PH / 2, pw, PH, 6) : g.rect(px - pw / 2, PY - PH / 2, pw, PH); g.fill();
       g.fillStyle = '#fff'; balls.forEach(function (b) { g.beginPath(); g.arc(b.x, b.y, BALL, 0, 6.2832); g.fill(); });
       if (balls.some(function (b) { return b.stuck; }) && !over) { g.fillStyle = 'rgba(255,211,122,.9)'; g.font = '16px system-ui,sans-serif'; g.textAlign = 'center'; g.fillText('Tap or press Space to launch', W / 2, 400); }
       if (wideT > 0 || slowT > 0) { g.fillStyle = 'rgba(246,231,200,.7)'; g.font = '12px system-ui,sans-serif'; g.textAlign = 'left'; g.fillText((wideT > 0 ? 'Wide ' + Math.ceil(wideT) + 's  ' : '') + (slowT > 0 ? 'Slow ' + Math.ceil(slowT) + 's' : ''), 10, H - 8); }
@@ -162,9 +162,9 @@
   }
 
   BakeryGames.register({
-    id: 'bun-breaker', title: 'Bun Breaker', tag: 'Arcade · levels or cozy', blurb: 'Bounce the ball off the paddle and clear every bun. Power-ups fall from broken buns. Six levels, classic or cozy.',
-    icon: '<svg viewBox="0 0 120 80" width="120" height="80" aria-hidden="true"><g stroke="#2b1a0b" stroke-width="1"><rect x="14" y="10" width="20" height="10" fill="#c4623a"/><rect x="36" y="10" width="20" height="10" fill="#e8a33a"/><rect x="58" y="10" width="20" height="10" fill="#d9c391"/><rect x="80" y="10" width="20" height="10" fill="#86a35f"/><rect x="14" y="22" width="20" height="10" fill="#5f84a8"/><rect x="58" y="22" width="20" height="10" fill="#8a4f7d"/><rect x="80" y="22" width="20" height="10" fill="#c4623a"/></g><circle cx="52" cy="52" r="5" fill="#fff"/><rect x="38" y="68" width="40" height="7" rx="3.500" fill="#f2c76b"/></svg>',
-    help: '<p>Keep the ball in play and break every bun. Grey buns take two hits.</p><ul><li><b>Move:</b> drag or move the mouse across the board, or use the left and right arrows. Where the ball lands on the paddle sets its angle.</li><li><b>Launch:</b> tap, click or press Space.</li><li><b>Power-ups</b> drop from some buns, so catch them: <b>W</b> wide paddle, <b>M</b> three balls, <b>S</b> slow balls, <b>+</b> an extra life.</li><li><b>Classic</b> gives you three lives. <b>Cozy</b> never takes a life: a dropped ball just goes back on the paddle.</li></ul><p>Your best score for each mode is kept on this device.</p>',
+    id: 'bun-breaker', title: 'Block Breaker', tag: 'Arcade · levels or cozy', blurb: 'Bounce the ball off the paddle and clear every block. Power-ups fall from broken blocks. Six levels, classic or cozy.',
+    icon: '<svg viewBox="0 0 120 80" width="120" height="80" aria-hidden="true"><g stroke="#06121a" stroke-width="1"><rect x="14" y="10" width="20" height="10" fill="#e0523a"/><rect x="36" y="10" width="20" height="10" fill="#ff8a3d"/><rect x="58" y="10" width="20" height="10" fill="#b7dcd5"/><rect x="80" y="10" width="20" height="10" fill="#7bd96b"/><rect x="14" y="22" width="20" height="10" fill="#5aa9d6"/><rect x="58" y="22" width="20" height="10" fill="#9b6bd6"/><rect x="80" y="22" width="20" height="10" fill="#e0523a"/></g><circle cx="52" cy="52" r="5" fill="#fff"/><rect x="38" y="68" width="40" height="7" rx="3.500" fill="#9ff3ff"/></svg>',
+    help: '<p>Keep the ball in play and break every block. Grey blocks take two hits.</p><ul><li><b>Move:</b> drag or move the mouse across the board, or use the left and right arrows. Where the ball lands on the paddle sets its angle.</li><li><b>Launch:</b> tap, click or press Space.</li><li><b>Power-ups</b> drop from some blocks, so catch them: <b>W</b> wide paddle, <b>M</b> three balls, <b>S</b> slow balls, <b>+</b> an extra life.</li><li><b>Classic</b> gives you three lives. <b>Cozy</b> never takes a life: a dropped ball just goes back on the paddle.</li></ul><p>Your best score for each mode is kept on this device.</p>',
     rules: { buildBricks: buildBricks, hitRect: hitRect, LEVELS: LEVELS },
     mount: mount
   });

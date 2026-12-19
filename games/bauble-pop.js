@@ -1,10 +1,10 @@
-/* Bauble Pop: a tap-to-pop ornament blast game. Original code and art. Five baubles, each with its own mark so colour is never the only cue. */
+/* Spirit Pop: a tap-to-pop orb blast game. Original code and art. Five orbs, each with its own mark so colour is never the only cue. */
 (function () {
   'use strict';
   var COLS = 8, ROWS = 9;
   var COLORS = [
-    { n: 'amber', a: '#ffd27a', b: '#e08e1f', mark: 'stripe', dark: false },
-    { n: 'terracotta', a: '#ec9068', b: '#a8421f', mark: 'dots', dark: false },
+    { n: 'amber', a: '#ffe08a', b: '#ff7a1a', mark: 'stripe', dark: false },
+    { n: 'terracotta', a: '#ec9068', b: '#c0392b', mark: 'dots', dark: false },
     { n: 'slate blue', a: '#9dbcd9', b: '#3f6283', mark: 'star', dark: false },
     { n: 'sage', a: '#bcd592', b: '#5f7f3c', mark: 'diamond', dark: false },
     { n: 'pearl', a: '#fff7e2', b: '#cbb68a', mark: 'ring', dark: true }
@@ -13,11 +13,11 @@
 .bp-hud{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin:0 auto 8px;max-width:520px;min-height:44px}\
 .bp-goals{display:flex;gap:8px;flex-wrap:wrap}\
 .bp-goal{display:flex;align-items:center;gap:4px;background:rgba(246,231,200,.08);border:1px solid rgba(232,176,74,.3);border-radius:10px;padding:2px 8px 2px 4px;font-weight:700;font-variant-numeric:tabular-nums}\
-.bp-goal svg{width:28px;height:28px}.bp-goal.done{opacity:.55;border-color:#86a35f}\
+.bp-goal svg{width:28px;height:28px}.bp-goal.done{opacity:.55;border-color:#7bd96b}\
 .bp-nums{display:flex;gap:12px;font-size:.9rem;color:var(--cream2)}.bp-nums b{color:var(--amber);font-size:1.15rem;font-variant-numeric:tabular-nums}\
 .bp-wrap{display:flex;justify-content:center}\
 .bp-board{flex:none;position:relative;outline:none;touch-action:manipulation;user-select:none;-webkit-user-select:none;border-radius:16px;overflow:hidden;\
- background:radial-gradient(ellipse at 50% 0,rgba(242,169,59,.3),transparent 65%),linear-gradient(180deg,#3a2415,#22130a);border:2px solid #6b4423;box-shadow:inset 0 0 40px rgba(0,0,0,.55),0 6px 20px rgba(0,0,0,.5)}\
+ background:radial-gradient(ellipse at 50% 0,rgba(242,169,59,.3),transparent 65%),linear-gradient(180deg,#3a2415,#22130a);border:2px solid #12403f;box-shadow:inset 0 0 40px rgba(0,0,0,.55),0 6px 20px rgba(0,0,0,.5)}\
 .bp-board:before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 calc(var(--cs) - 1px),rgba(255,230,180,.04) calc(var(--cs) - 1px) var(--cs));pointer-events:none}\
 .bp-tile{position:absolute;left:0;top:0;width:var(--cs);height:var(--cs);padding:calc(var(--cs)*.04);transition:transform .3s cubic-bezier(.34,1.25,.64,1);cursor:pointer;will-change:transform}\
 .bp-board.noanim .bp-tile{transition:none}\
@@ -64,13 +64,13 @@
   function pinSVG(dir) {
     return '<svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="21" fill="rgba(255,226,160,.18)"/><g transform="rotate(' + (dir === 'v' ? 90 : 0) + ' 24 24)">' +
       '<rect x="3" y="21" width="7" height="6" rx="2.500" fill="#a8703a"/><rect x="38" y="21" width="7" height="6" rx="2.500" fill="#a8703a"/>' +
-      '<rect x="9" y="15" width="30" height="18" rx="9" fill="url(#bp-wood)" stroke="#7a4b22" stroke-width="1.200"/>' +
+      '<rect x="9" y="15" width="30" height="18" rx="9" fill="url(#bp-wood)" stroke="#0d4a45" stroke-width="1.200"/>' +
       '<path d="M16 22h16M16 26h16" stroke="rgba(122,75,34,.45)" stroke-width="1.400"/>' +
       '<path d="M2 11l-0 0M6 8l-4 3 4 3zM42 8l4 3-4 3z" fill="#ffd37a"/></g></svg>';
   }
   function bombSVG() {
     var pts = []; for (var i = 0; i < 16; i++) { var a = i * Math.PI / 8 - Math.PI / 2, r = i % 2 ? 11 : 21; pts.push((24 + r * Math.cos(a)).toFixed(1) + ',' + (24 + r * Math.sin(a)).toFixed(1)); }
-    return '<svg viewBox="0 0 48 48" aria-hidden="true"><polygon points="' + pts.join(' ') + '" fill="#c4623a" stroke="#7c3318" stroke-width="1.200" stroke-linejoin="round"/><circle cx="24" cy="24" r="7.500" fill="#f6e7c8" stroke="#7c3318" stroke-width="1"/><circle cx="24" cy="24" r="3" fill="#e8b04a"/></svg>';
+    return '<svg viewBox="0 0 48 48" aria-hidden="true"><polygon points="' + pts.join(' ') + '" fill="#e0523a" stroke="#7c3318" stroke-width="1.200" stroke-linejoin="round"/><circle cx="24" cy="24" r="7.500" fill="#e8f7f3" stroke="#7c3318" stroke-width="1"/><circle cx="24" cy="24" r="3" fill="#e8b04a"/></svg>';
   }
   function goldSVG() {
     return '<svg viewBox="0 0 48 48" aria-hidden="true"><rect x="20" y="4" width="8" height="8" rx="1.600" fill="#e8c060" stroke="#8a6420" stroke-width=".8"/><path d="M22 4c0-3 4-3 4 0" fill="none" stroke="#8a6420" stroke-width="1.400"/>' +
@@ -86,7 +86,7 @@
     var hud = mk('div', 'bp-hud'); root.appendChild(hud);
     var wrap = mk('div', 'bp-wrap'); root.appendChild(wrap);
     var board = mk('div', 'bp-board'); board.tabIndex = 0; board.setAttribute('role', 'group');
-    board.setAttribute('aria-label', 'Bauble board, 8 by 9. Arrow keys move, Enter pops the group, H hint, U undo in cozy mode.');
+    board.setAttribute('aria-label', 'Orb board, 8 by 9. Arrow keys move, Enter pops the group, H hint, U undo in cozy mode.');
     wrap.appendChild(board);
     var curEl = mk('div', 'bp-cur'); board.appendChild(curEl);
 
@@ -206,7 +206,7 @@
       score += t.sp ? keys.length * 20 : n * n * 10 + (keys.length - n) * 20;
       goals.forEach(function (g) { g.have += got[g.color]; });
       if (mode === 'levels') movesLeft--;
-      if (made) { var nt = mkTile(0, made.sp, made.dir); nt.el.classList.add('born'); grid[r][c] = nt; put(nt, r, c); ctx.say('Made a ' + (made.sp === 'pin' ? 'rolling pin' : made.sp === 'bomb' ? 'spice star' : 'gilded bauble')); }
+      if (made) { var nt = mkTile(0, made.sp, made.dir); nt.el.classList.add('born'); grid[r][c] = nt; put(nt, r, c); ctx.say('Made a ' + (made.sp === 'pin' ? 'dragon fire' : made.sp === 'bomb' ? 'spirit burst' : 'gilded bauble')); }
       await ctx.sleep(230);
       // gravity + refill
       for (var cc = 0; cc < COLS; cc++) {
@@ -260,7 +260,7 @@
         var w = t.sp ? 6 : g.length; if (mode === 'levels' && !t.sp) goals.forEach(function (x) { if (x.color === t.color && x.have < x.need) w += 4; });
         if (w > bs) { bs = w; bestG = g; } }
       if (!bestG) return; bestG.forEach(function (p) { var e = grid[p[0]][p[1]].el; e.classList.remove('hint'); void e.offsetWidth; e.classList.add('hint'); setTimeout(function () { e.classList.remove('hint'); }, 2200); });
-      ctx.say('Try the group at row ' + (bestG[0][0] + 1) + ', column ' + (bestG[0][1] + 1) + ', ' + bestG.length + ' baubles');
+      ctx.say('Try the group at row ' + (bestG[0][0] + 1) + ', column ' + (bestG[0][1] + 1) + ', ' + bestG.length + ' orbs');
     }
 
     // ---- input ----
@@ -277,7 +277,7 @@
       else if (k === 'Enter' || k === ' ') { play(cur.r, cur.c); }
       else if (k === 'h' || k === 'H') hint(); else if (k === 'u' || k === 'U') undo(); else return;
       e.preventDefault();
-      var t = grid[cur.r] && grid[cur.r][cur.c]; if (t && k.indexOf('Arrow') === 0) { var g = t.sp ? null : flood(cur.r, cur.c); ctx.say((t.sp ? t.sp === 'pin' ? 'Rolling pin' : t.sp === 'bomb' ? 'Spice star' : 'Gilded bauble' : COLORS[t.color].n + ' bauble, group of ' + g.length) + ', row ' + (cur.r + 1) + ', column ' + (cur.c + 1)); }
+      var t = grid[cur.r] && grid[cur.r][cur.c]; if (t && k.indexOf('Arrow') === 0) { var g = t.sp ? null : flood(cur.r, cur.c); ctx.say((t.sp ? t.sp === 'pin' ? 'Dragon fire' : t.sp === 'bomb' ? 'Spirit burst' : 'Gilded bauble' : COLORS[t.color].n + ' bauble, group of ' + g.length) + ', row ' + (cur.r + 1) + ', column ' + (cur.c + 1)); }
     });
 
     if (window.__BG_TEST) window.__bp = { grid: function () { return grid; }, score: function () { return score; }, fill: function (c) { grid.forEach(function (row) { row.forEach(function (t) { t.color = c; t.el.innerHTML = baubleSVG(c); }); }); }, busy: function () { return busy; } };
@@ -287,9 +287,9 @@
   }
 
   BakeryGames.register({
-    id: 'bauble-pop', title: 'Bauble Pop', tag: 'Match · levels or cozy', blurb: 'Pop groups of glass baubles. Big pops make rolling pins, spice stars and a gilded bauble. Levels, or cozy with unlimited undo.',
-    icon: '<svg viewBox="0 0 120 80" width="120" height="80" aria-hidden="true"><defs><radialGradient id="ib1" cx="38%" cy="30%" r="80%"><stop offset="0" stop-color="#ffd27a"/><stop offset="1" stop-color="#e08e1f"/></radialGradient><radialGradient id="ib2" cx="38%" cy="30%" r="80%"><stop offset="0" stop-color="#ec9068"/><stop offset="1" stop-color="#a8421f"/></radialGradient><radialGradient id="ib3" cx="38%" cy="30%" r="80%"><stop offset="0" stop-color="#9dbcd9"/><stop offset="1" stop-color="#3f6283"/></radialGradient></defs><g><rect x="23" y="8" width="8" height="7" rx="1.5" fill="#d9a441"/><circle cx="27" cy="30" r="17" fill="url(#ib1)"/><rect x="55" y="16" width="8" height="7" rx="1.5" fill="#d9a441"/><circle cx="59" cy="38" r="17" fill="url(#ib2)"/><rect x="85" y="6" width="8" height="7" rx="1.5" fill="#d9a441"/><circle cx="89" cy="28" r="17" fill="url(#ib3)"/><circle cx="44" cy="62" r="12" fill="url(#ib3)"/><circle cx="74" cy="64" r="12" fill="url(#ib1)"/></g></svg>',
-    help: '<p>Tap a group of two or more matching baubles to pop them. New ones drop in from the top.</p><ul><li><b>5 or 6</b> in a pop makes a <b>rolling pin</b>: tap it to clear a whole row or column.</li><li><b>7 to 9</b> makes a <b>spice star</b>: clears a wide blast around it.</li><li><b>10 or more</b> makes a <b>gilded bauble</b>: clears every bauble of the most common colour.</li><li>Specials set each other off in a chain.</li></ul><p><b>Levels:</b> collect the goal baubles before your moves run out. <b>Cozy:</b> no goals, no limit, unlimited undo.</p><p>Each colour has its own mark: stripes, dots, star, diamond, ring. <b>Keyboard:</b> arrows move, Enter pops, H hint, U undo (cozy).</p>',
+    id: 'bauble-pop', title: 'Spirit Pop', tag: 'Match · levels or cozy', blurb: 'Pop groups of glowing spirit orbs. Big pops make dragon fire, spirit bursts and a dragon orb. Levels, or cozy with unlimited undo.',
+    icon: '<svg viewBox="0 0 120 80" width="120" height="80" aria-hidden="true"><defs><radialGradient id="ib1" cx="38%" cy="30%" r="80%"><stop offset="0" stop-color="#ffe08a"/><stop offset="1" stop-color="#ff7a1a"/></radialGradient><radialGradient id="ib2" cx="38%" cy="30%" r="80%"><stop offset="0" stop-color="#ec9068"/><stop offset="1" stop-color="#c0392b"/></radialGradient><radialGradient id="ib3" cx="38%" cy="30%" r="80%"><stop offset="0" stop-color="#9dbcd9"/><stop offset="1" stop-color="#3f6283"/></radialGradient></defs><g><rect x="23" y="8" width="8" height="7" rx="1.5" fill="#d9a441"/><circle cx="27" cy="30" r="17" fill="url(#ib1)"/><rect x="55" y="16" width="8" height="7" rx="1.5" fill="#d9a441"/><circle cx="59" cy="38" r="17" fill="url(#ib2)"/><rect x="85" y="6" width="8" height="7" rx="1.5" fill="#d9a441"/><circle cx="89" cy="28" r="17" fill="url(#ib3)"/><circle cx="44" cy="62" r="12" fill="url(#ib3)"/><circle cx="74" cy="64" r="12" fill="url(#ib1)"/></g></svg>',
+    help: '<p>Tap a group of two or more matching orbs to pop them. New ones drop in from the top.</p><ul><li><b>5 or 6</b> in a pop makes a <b>dragon fire</b>: tap it to clear a whole row or column.</li><li><b>7 to 9</b> makes a <b>spirit burst</b>: clears a wide blast around it.</li><li><b>10 or more</b> makes a <b>dragon orb</b>: clears every orb of the most common colour.</li><li>Specials set each other off in a chain.</li></ul><p><b>Levels:</b> collect the goal orbs before your moves run out. <b>Cozy:</b> no goals, no limit, unlimited undo.</p><p>Each colour has its own mark: stripes, dots, star, diamond, ring. <b>Keyboard:</b> arrows move, Enter pops, H hint, U undo (cozy).</p>',
     mount: mount
   });
 })();

@@ -16,7 +16,7 @@
 .sol-board.noanim .card{transition:none}\
 .sol-board .card.dragging{transition:none;cursor:grabbing;box-shadow:0 8px 18px rgba(0,0,0,.55)}\
 .sol-board .card .face,.sol-board .card .back{position:absolute;inset:0;border-radius:inherit;overflow:hidden}\
-.sol-board .card .face{background:linear-gradient(160deg,#fbf0d6,#efdcb4);border:1px solid #c9ad78;color:#2a1a10;font-family:var(--serif);font-size:calc(var(--cw)*.3)}\
+.sol-board .card .face{background:linear-gradient(160deg,#fbf0d6,#efdcb4);border:1px solid #7fb0ac;color:#2a1a10;font-family:var(--serif);font-size:calc(var(--cw)*.3)}\
 .sol-board .card.red .face{color:#b3452a}\
 .sol-board .card .back{background:\
  repeating-linear-gradient(45deg,transparent 0 5px,rgba(255,220,150,.28) 5px 6px),repeating-linear-gradient(-45deg,transparent 0 5px,rgba(255,220,150,.28) 5px 6px),\
@@ -377,8 +377,8 @@
   }
 
   BakeryGames.register({
-    id: 'solitaire', title: 'Table Solitaire', tag: 'Cards · untimed', blurb: 'Classic Klondike on green baize. Draw one or three, unlimited undo, a hint when you want one.',
-    icon: '<svg viewBox="0 0 120 80" width="120" height="80" aria-hidden="true"><g transform="rotate(-10 40 40)"><rect x="18" y="12" width="46" height="62" rx="6" fill="#f6e7c8" stroke="#c9ad78"/><text x="26" y="34" font-family="Georgia" font-size="20" font-weight="700" fill="#2a1a10">A</text><use href="#s-spade" x="24" y="38" width="22" height="22" style="fill:#2a1a10"/></g><g transform="rotate(8 80 40)"><rect x="56" y="10" width="46" height="62" rx="6" fill="#f6e7c8" stroke="#c9ad78"/><text x="64" y="32" font-family="Georgia" font-size="20" font-weight="700" fill="#b3452a">Q</text><use href="#s-heart" x="62" y="36" width="22" height="22" style="fill:#b3452a"/></g></svg>',
+    id: 'solitaire', title: 'Table Solitaire', tag: 'Cards · untimed', blurb: 'Classic Klondike on dark slate. Draw one or three, unlimited undo, a hint when you want one.',
+    icon: '<svg viewBox="0 0 120 80" width="120" height="80" aria-hidden="true"><g transform="rotate(-10 40 40)"><rect x="18" y="12" width="46" height="62" rx="6" fill="#e8f7f3" stroke="#7fb0ac"/><text x="26" y="34" font-family="Georgia" font-size="20" font-weight="700" fill="#2a1a10">A</text><use href="#s-spade" x="24" y="38" width="22" height="22" style="fill:#2a1a10"/></g><g transform="rotate(8 80 40)"><rect x="56" y="10" width="46" height="62" rx="6" fill="#e8f7f3" stroke="#7fb0ac"/><text x="64" y="32" font-family="Georgia" font-size="20" font-weight="700" fill="#b3452a">Q</text><use href="#s-heart" x="62" y="36" width="22" height="22" style="fill:#b3452a"/></g></svg>',
     help: '<p>Build four foundation piles from Ace up to King, one suit each. Tableau columns build down in alternating colours.</p><ul><li><b>Drag</b> a card or run of cards, or <b>tap</b> a card then tap where it goes.</li><li><b>Double-tap</b> a card to send it to a foundation.</li><li>Tap the stock to draw. Tap the empty stock to turn the waste over again.</li><li>Only a King can fill an empty column.</li><li><b>Keyboard:</b> arrows move, Enter picks up or drops, D draws, F foundation, H hint, U undo.</li></ul><p>There is no clock. Undo is unlimited. Draw 1 is gentler; Draw 3 is the classic.</p>',
     mount: mount
   });

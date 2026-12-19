@@ -10,11 +10,11 @@
   var CSS = '\
 .rc-top{display:flex;justify-content:center;gap:16px;margin:2px 0 8px;color:var(--cream2);font-size:.9rem;flex-wrap:wrap}.rc-top b{color:var(--amber);font-size:1.05rem;font-variant-numeric:tabular-nums}\
 .rc-wrap{display:flex;flex-direction:column;align-items:center;gap:10px}\
-.rc-cv{display:block;border-radius:14px;touch-action:none;outline:none;box-shadow:0 6px 20px rgba(0,0,0,.5);border:2px solid #6b4423}\
+.rc-cv{display:block;border-radius:14px;touch-action:none;outline:none;box-shadow:0 6px 20px rgba(0,0,0,.5);border:2px solid #12403f}\
 .rc-cv:focus-visible{outline:3px solid var(--focus);outline-offset:2px}\
 .rc-pad{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}\
 .rc-pad button{font:inherit;font-size:1rem;color:var(--cream);background:rgba(246,231,200,.1);border:1px solid rgba(232,176,74,.4);border-radius:12px;min-width:76px;min-height:56px;cursor:pointer;touch-action:none;user-select:none;-webkit-user-select:none}\
-.rc-pad button:focus-visible{outline:3px solid var(--focus);outline-offset:2px}.rc-pad button.on{background:var(--amber);color:#2b1a0b}\
+.rc-pad button:focus-visible{outline:3px solid var(--focus);outline-offset:2px}.rc-pad button.on{background:var(--amber);color:#06121a}\
 @media (pointer:fine){.rc-pad{display:none}}';
   function injectCss() { if (document.getElementById('rc-css')) return; var s = document.createElement('style'); s.id = 'rc-css'; s.textContent = CSS; document.head.appendChild(s); }
   function mk(t, c) { var e = document.createElement(t); if (c) e.className = c; return e; }
@@ -73,7 +73,7 @@
       segs.forEach(function (s) { s.cars = []; });
       pos = 0; speed = 0; px = 0; lap = 0; lapT = 0; totalT = 0; lapsBest = []; state = 'ready'; cd = 0; hit = 0; passed = 0;
       var n = traffic === 'none' ? 0 : traffic === 'some' ? 10 : 22; cars = [];
-      for (var i = 0; i < n; i++) cars.push({ z: (300 + i * (TL - 600) / Math.max(1, n)) % TL, off: (Math.random() * 1.6) - .8, sp: MAXV * (.28 + Math.random() * .3), col: ['#5f84a8', '#86a35f', '#8a4f7d', '#e0e0e0', '#c4623a'][i % 5] });
+      for (var i = 0; i < n; i++) cars.push({ z: (300 + i * (TL - 600) / Math.max(1, n)) % TL, off: (Math.random() * 1.6) - .8, sp: MAXV * (.28 + Math.random() * .3), col: ['#5aa9d6', '#7bd96b', '#9b6bd6', '#e0e0e0', '#e0523a'][i % 5] });
       cars.forEach(function (c) { findSeg(segs, c.z).cars.push(c); });
       head(); ctx.say('Ready. Press the gas to start.');
     }
@@ -122,10 +122,10 @@
     function drawSegment(p1, p2, idx, fog) {
       var x1 = p1.s.x, y1 = p1.s.y, w1 = p1.s.w, x2 = p2.s.x, y2 = p2.s.y, w2 = p2.s.w, alt = Math.floor(idx / 4) % 2;
       g.fillStyle = alt ? '#7d9a52' : '#6f8d47'; g.fillRect(0, y2, CW, y1 - y2);
-      var r1 = w1 / 6, r2 = w2 / 6, rum = alt ? '#c4623a' : '#f6e7c8';
+      var r1 = w1 / 6, r2 = w2 / 6, rum = alt ? '#e0523a' : '#e8f7f3';
       poly(x1 - w1 - r1, y1, x1 - w1, y1, x2 - w2, y2, x2 - w2 - r2, y2, rum); poly(x1 + w1 + r1, y1, x1 + w1, y1, x2 + w2, y2, x2 + w2 + r2, y2, rum);
       poly(x1 - w1, y1, x1 + w1, y1, x2 + w2, y2, x2 - w2, y2, alt ? '#58504a' : '#625a53');
-      if (!alt) { var lw1 = w1 / 40, lw2 = w2 / 40, ls1 = w1 * 2 / LANES, ls2 = w2 * 2 / LANES, lx1 = x1 - w1 + ls1, lx2 = x2 - w2 + ls2; for (var l = 1; l < LANES; l++, lx1 += ls1, lx2 += ls2) poly(lx1 - lw1 / 2, y1, lx1 + lw1 / 2, y1, lx2 + lw2 / 2, y2, lx2 - lw2 / 2, y2, '#f6e7c8'); }
+      if (!alt) { var lw1 = w1 / 40, lw2 = w2 / 40, ls1 = w1 * 2 / LANES, ls2 = w2 * 2 / LANES, lx1 = x1 - w1 + ls1, lx2 = x2 - w2 + ls2; for (var l = 1; l < LANES; l++, lx1 += ls1, lx2 += ls2) poly(lx1 - lw1 / 2, y1, lx1 + lw1 / 2, y1, lx2 + lw2 / 2, y2, lx2 - lw2 / 2, y2, '#e8f7f3'); }
       if (fog < 1) { g.fillStyle = 'rgba(244,215,170,' + (1 - fog) + ')'; g.fillRect(0, y2, CW, y1 - y2); }
     }
     function carSprite(x, y, w, col, back) { // a little van from behind, w is its on-screen width
@@ -139,7 +139,7 @@
     }
     function prop(p, s, off) {
       var sc = s.p1.s.sc, x = s.p1.s.x + sc * off * ROAD * CW / 2, y = s.p1.s.y, w = sc * 1100 * CW / 2 * .5; if (s.p1.c.z < CAMD * 30) return;
-      if (p.k === 'tree') { g.fillStyle = '#5a3a20'; g.fillRect(x - w * .06, y - w * .9, w * .12, w * .9); g.fillStyle = '#3f6b34'; g.beginPath(); g.arc(x, y - w * 1.15, w * .5, 0, 6.2832); g.fill(); g.fillStyle = '#4f8140'; g.beginPath(); g.arc(x - w * .12, y - w * 1.25, w * .32, 0, 6.2832); g.fill(); }
+      if (p.k === 'tree') { g.fillStyle = '#14504f'; g.fillRect(x - w * .06, y - w * .9, w * .12, w * .9); g.fillStyle = '#3f6b34'; g.beginPath(); g.arc(x, y - w * 1.15, w * .5, 0, 6.2832); g.fill(); g.fillStyle = '#4f8140'; g.beginPath(); g.arc(x - w * .12, y - w * 1.25, w * .32, 0, 6.2832); g.fill(); }
       else { g.fillStyle = '#444'; g.fillRect(x - w * .03, y - w * 1.4, w * .06, w * 1.4); g.fillStyle = '#ffd37a'; g.beginPath(); g.arc(x, y - w * 1.45, w * .12, 0, 6.2832); g.fill(); }
     }
     function draw() {
@@ -166,12 +166,12 @@
       }
       // the player's van
       var bounce = speed > 0 ? Math.sin(totalT * 40) * (speed / MAXV) * 1.2 : 0;
-      carSprite(CW / 2 + (key.r ? 3 : key.l ? -3 : 0), CH - 30 + bounce, 190, hit > 0 ? '#e5e5e5' : '#e8a33a', true);
+      carSprite(CW / 2 + (key.r ? 3 : key.l ? -3 : 0), CH - 30 + bounce, 190, hit > 0 ? '#e5e5e5' : '#ff8a3d', true);
       g.setTransform(1, 0, 0, 1, 0, 0);
       if (state === 'ready' || state === 'count') {
         g.fillStyle = 'rgba(15,8,3,.55)'; g.fillRect(0, CH / 2 - 54, CW, 90); g.fillStyle = '#ffd37a'; g.textAlign = 'center'; g.font = 'bold 34px system-ui,sans-serif';
         g.fillText(state === 'ready' ? 'Press Gas to start' : cd > 2.2 ? '3' : cd > 1.2 ? '2' : cd > .2 ? '1' : 'GO', CW / 2, CH / 2 + 4);
-        if (state === 'ready') { g.font = '16px system-ui,sans-serif'; g.fillStyle = '#f6e7c8'; g.fillText(LAPS + ' laps. Keep to the road and pass the traffic.', CW / 2, CH / 2 + 28); }
+        if (state === 'ready') { g.font = '16px system-ui,sans-serif'; g.fillStyle = '#e8f7f3'; g.fillText(LAPS + ' laps. Keep to the road and pass the traffic.', CW / 2, CH / 2 + 28); }
       }
     }
     function frame(ts) { raf = requestAnimationFrame(frame); var dt = last ? Math.min(.05, (ts - last) / 1000) : 0; last = ts; update(dt); draw(); if (state === 'race' && ts - lastHead > 150) { head(); lastHead = ts; } }
@@ -193,8 +193,8 @@
   }
 
   BakeryGames.register({
-    id: 'bakery-racer', title: 'Bakery Racer', tag: 'Racing · time trial', blurb: 'Three laps in a delivery van. Take the bends, pass the traffic, beat your best time.',
-    icon: '<svg viewBox="0 0 120 80" width="120" height="80" aria-hidden="true"><rect width="120" height="38" fill="#f4d7aa"/><rect y="38" width="120" height="42" fill="#7d9a52"/><polygon points="60,38 66,38 100,80 20,80 54,38" fill="#625a53"/><polygon points="58,38 62,38 62,80 58,80" fill="#f6e7c8" opacity=".6"/><rect x="48" y="58" width="24" height="14" rx="2" fill="#e8a33a" stroke="#2b1a0b"/><rect x="52" y="60" width="16" height="5" fill="#1a2a38"/><rect x="58" y="42" width="6" height="4" fill="#5f84a8"/></svg>',
+    id: 'bakery-racer', title: 'Cart Racer', tag: 'Racing · time trial', blurb: 'Three laps in a minecart. Take the bends, pass the traffic, beat your best time.',
+    icon: '<svg viewBox="0 0 120 80" width="120" height="80" aria-hidden="true"><rect width="120" height="38" fill="#f4d7aa"/><rect y="38" width="120" height="42" fill="#7d9a52"/><polygon points="60,38 66,38 100,80 20,80 54,38" fill="#625a53"/><polygon points="58,38 62,38 62,80 58,80" fill="#e8f7f3" opacity=".6"/><rect x="48" y="58" width="24" height="14" rx="2" fill="#ff8a3d" stroke="#06121a"/><rect x="52" y="60" width="16" height="5" fill="#1a2a38"/><rect x="58" y="42" width="6" height="4" fill="#5aa9d6"/></svg>',
     help: '<p>Race three laps and set the fastest total time you can. The road bends and there is traffic to pass.</p><ul><li><b>Keyboard:</b> Up or W is gas, Down or S is brake, Left and Right or A and D steer.</li><li><b>Touch:</b> hold the Left, Right, Gas and Brake buttons.</li><li>Staying off the road slows you right down. Bends push you outward, so ease off or steer into them.</li><li>Hitting a car slows you, so pass wide.</li><li><b>Traffic:</b> Empty for pure laps, Some, or Busy.</li></ul><p>Best race time is kept for each traffic setting.</p>',
     rules: { buildTrack: buildTrack, project: project, overlap: overlap, fmt: fmt },
     mount: mount

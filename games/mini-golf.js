@@ -21,7 +21,7 @@
   var CSS = '\
 .mg-top{display:flex;justify-content:center;gap:16px;margin:2px 0 8px;color:var(--cream2);font-size:.9rem;flex-wrap:wrap}.mg-top b{color:var(--amber);font-size:1.05rem}\
 .mg-wrap{display:flex;justify-content:center}\
-.mg-cv{display:block;border-radius:14px;touch-action:none;outline:none;box-shadow:0 6px 20px rgba(0,0,0,.5);border:2px solid #6b4423;cursor:crosshair}\
+.mg-cv{display:block;border-radius:14px;touch-action:none;outline:none;box-shadow:0 6px 20px rgba(0,0,0,.5);border:2px solid #12403f;cursor:crosshair}\
 .mg-cv:focus-visible{outline:3px solid var(--focus);outline-offset:2px}\
 .mg-card{margin:8px auto 0;max-width:420px;border-collapse:collapse;font-size:.8rem;color:var(--cream2);text-align:center}.mg-card td,.mg-card th{padding:2px 6px;border-bottom:1px solid rgba(232,176,74,.2)}';
   function injectCss() { if (document.getElementById('mg-css')) return; var s = document.createElement('style'); s.id = 'mg-css'; s.textContent = CSS; document.head.appendChild(s); }
@@ -137,19 +137,19 @@
       rrect(0, 0, W, H, '#1c5230');
       rrect(20, 20, 360, 560, '#2f7d45');
       for (var y = 20; y < 580; y += 40) rrect(20, y, 360, 20, 'rgba(255,255,255,.035)');
-      (h.sand || []).forEach(function (r) { rrect(r[0], r[1], r[2], r[3], '#d9c391'); g.fillStyle = 'rgba(120,90,40,.25)'; for (var i = 0; i < r[2] * r[3] / 260; i++) g.fillRect(r[0] + ((i * 37) % r[2]), r[1] + ((i * 53) % r[3]), 2, 2); });
+      (h.sand || []).forEach(function (r) { rrect(r[0], r[1], r[2], r[3], '#b7dcd5'); g.fillStyle = 'rgba(120,90,40,.25)'; for (var i = 0; i < r[2] * r[3] / 260; i++) g.fillRect(r[0] + ((i * 37) % r[2]), r[1] + ((i * 53) % r[3]), 2, 2); });
       (h.water || []).forEach(function (r) { rrect(r[0], r[1], r[2], r[3], '#3f6f9e'); g.strokeStyle = 'rgba(255,255,255,.35)'; g.lineWidth = 2; for (var yy = r[1] + 10; yy < r[1] + r[3]; yy += 16) { g.beginPath(); g.moveTo(r[0] + 6, yy); g.bezierCurveTo(r[0] + r[2] / 3, yy - 6, r[0] + r[2] * .66, yy + 6, r[0] + r[2] - 6, yy); g.stroke(); } });
       // cup and flag
       g.fillStyle = '#111'; g.beginPath(); g.arc(h.cup[0], h.cup[1], CUP - 2, 0, 6.2832); g.fill();
       g.strokeStyle = '#eee'; g.lineWidth = 2; g.beginPath(); g.moveTo(h.cup[0], h.cup[1]); g.lineTo(h.cup[0], h.cup[1] - 38); g.stroke();
-      g.fillStyle = '#c4623a'; g.beginPath(); g.moveTo(h.cup[0], h.cup[1] - 38); g.lineTo(h.cup[0] + 20, h.cup[1] - 31); g.lineTo(h.cup[0], h.cup[1] - 24); g.fill();
+      g.fillStyle = '#e0523a'; g.beginPath(); g.moveTo(h.cup[0], h.cup[1] - 38); g.lineTo(h.cup[0] + 20, h.cup[1] - 31); g.lineTo(h.cup[0], h.cup[1] - 24); g.fill();
       // tee mark
       g.fillStyle = 'rgba(255,255,255,.2)'; g.beginPath(); g.arc(h.tee[0], h.tee[1], 11, 0, 6.2832); g.fill();
       // walls
-      g.lineCap = 'round'; g.strokeStyle = '#8a5a2b'; g.lineWidth = WALL * 2;
+      g.lineCap = 'round'; g.strokeStyle = '#0f5c55'; g.lineWidth = WALL * 2;
       BORDER.concat(h.walls || []).forEach(function (w) { g.beginPath(); g.moveTo(w[0], w[1]); g.lineTo(w[2], w[3]); g.stroke(); });
       (h.pegs || []).forEach(function (p) { g.fillStyle = '#b8522c'; g.strokeStyle = '#6b2f14'; g.lineWidth = 3; g.beginPath(); g.arc(p[0], p[1], p[2], 0, 6.2832); g.fill(); g.stroke(); });
-      if (h.blade) { var a = t * h.blade.w, ca = Math.cos(a) * h.blade.len, sa = Math.sin(a) * h.blade.len; g.strokeStyle = '#e8a33a'; g.lineWidth = 8; g.beginPath(); g.moveTo(h.blade.cx - ca, h.blade.cy - sa); g.lineTo(h.blade.cx + ca, h.blade.cy + sa); g.stroke(); g.fillStyle = '#6b4423'; g.beginPath(); g.arc(h.blade.cx, h.blade.cy, 9, 0, 6.2832); g.fill(); }
+      if (h.blade) { var a = t * h.blade.w, ca = Math.cos(a) * h.blade.len, sa = Math.sin(a) * h.blade.len; g.strokeStyle = '#ff8a3d'; g.lineWidth = 8; g.beginPath(); g.moveTo(h.blade.cx - ca, h.blade.cy - sa); g.lineTo(h.blade.cx + ca, h.blade.cy + sa); g.stroke(); g.fillStyle = '#12403f'; g.beginPath(); g.arc(h.blade.cx, h.blade.cy, 9, 0, 6.2832); g.fill(); }
       // aim
       if (!moving && !done && !sinking) {
         var len = 30 + power * 120, ex = ball.x + Math.cos(aim) * len, ey = ball.y + Math.sin(aim) * len;
@@ -195,7 +195,7 @@
 
   BakeryGames.register({
     id: 'mini-golf', title: 'Mini Golf', tag: 'Skill · nine holes', blurb: 'Nine holes of walls, sand, water, bumpers and a spinning blade. Drag back, let go, sink it.',
-    icon: '<svg viewBox="0 0 120 80" width="120" height="80" aria-hidden="true"><rect x="6" y="6" width="108" height="68" rx="10" fill="#2f7d45" stroke="#8a5a2b" stroke-width="4"/><rect x="40" y="30" width="34" height="18" rx="3" fill="#d9c391"/><circle cx="96" cy="22" r="6" fill="#111"/><path d="M96 22v-14l10 4-10 4" fill="#c4623a" stroke="#eee" stroke-width="1.5"/><circle cx="24" cy="58" r="5" fill="#fff"/><path d="M28 55 Q50 40 90 24" fill="none" stroke="#ffd37a" stroke-width="2" stroke-dasharray="4 4"/></svg>',
+    icon: '<svg viewBox="0 0 120 80" width="120" height="80" aria-hidden="true"><rect x="6" y="6" width="108" height="68" rx="10" fill="#2f7d45" stroke="#0f5c55" stroke-width="4"/><rect x="40" y="30" width="34" height="18" rx="3" fill="#b7dcd5"/><circle cx="96" cy="22" r="6" fill="#111"/><path d="M96 22v-14l10 4-10 4" fill="#e0523a" stroke="#eee" stroke-width="1.5"/><circle cx="24" cy="58" r="5" fill="#fff"/><path d="M28 55 Q50 40 90 24" fill="none" stroke="#ffd37a" stroke-width="2" stroke-dasharray="4 4"/></svg>',
     help: '<p>Get the ball in the cup in as few strokes as you can. Nine holes, each with a par.</p><ul><li><b>Touch or mouse:</b> press near the ball, drag back like a slingshot, and let go. A longer drag is a harder putt.</li><li><b>Keyboard:</b> left and right aim (hold Shift for big steps), up and down set power, Space or Enter putts. The Putt button works too.</li><li><b>Sand</b> slows the ball a lot. <b>Water</b> costs a stroke and puts you back where you last stopped. <b>Walls and bumpers</b> bounce. The <b>blade</b> spins, so time it.</li><li>A ball moving too fast rolls over the cup. Take a little off.</li></ul><p>After nine strokes on one hole the ball is picked up. Your best round is kept on this device.</p>',
     rules: { step: step, scoreWord: scoreWord, HOLES: HOLES },
     mount: mount
